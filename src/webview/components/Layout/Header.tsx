@@ -32,12 +32,14 @@ export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, sh
             <div className="scope-toggle">
                 <button
                     className={scope === 'workspace' ? 'active' : ''}
+                    title="Items stored in this workspace's .terminal folder"
                     onClick={() => setScope('workspace')}
                 >
                     Workspace
                 </button>
                 <button
                     className={scope === 'user' ? 'active' : ''}
+                    title="Your personal items, available in every workspace"
                     onClick={() => setScope('user')}
                 >
                     Personal

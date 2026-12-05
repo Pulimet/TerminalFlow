@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Command } from '../../types';
-import { PlayIcon, EditIcon, CopyIcon, DuplicateIcon, TrashIcon, TransferIcon, ExportIcon } from '../Icons';
+import { PlayIcon, EditIcon, CopyIcon, DuplicateIcon, TrashIcon, TransferIcon, ExportIcon, MoreIcon, CheckIcon } from '../Icons';
 
 /**
  * Props for the CommandActions component.
@@ -35,20 +35,57 @@ export const CommandActions: React.FC<CommandActionsProps> = ({
         return variables.length ? filled : undefined;
     };
 
-    const handleRun = () => onRun(command.id, getVariables());
+    const [ran, setRan] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const timer = useRef<number | undefined>(undefined);
+    useEffect(() => () => window.clearTimeout(timer.current), []);
+
+    const emptyVars = variables.filter(v => !inputs[v]);
+    const runTitle = emptyVars.length
+        ? `Run (empty: ${emptyVars.map(v => '$' + v).join(', ')} will use system environment values)`
+        : 'Run';
+
+    const handleRun = () => {
+        onRun(command.id, getVariables());
+        setRan(true);
+        window.clearTimeout(timer.current);
+        timer.current = window.setTimeout(() => setRan(false), 1200);
+    };
     const handleCopy = () => onCopy(command.id, getVariables());
+    const afterMenu = (fn: () => void) => () => { setMenuOpen(false); fn(); };
 
     return (
         <div className="command-actions">
-            <button className="tf-btn tf-btn-run" title="Run" onClick={handleRun}><PlayIcon /></button>
+            <button
+                className={`tf-btn tf-btn-run${ran ? ' ran' : ''}${emptyVars.length ? ' has-empty' : ''}`}
+                title={runTitle}
+                aria-label={runTitle}
+                data-run-id={command.id}
+                onClick={handleRun}
+            >
+                {ran ? <CheckIcon /> : <PlayIcon />}
+            </button>
             <button className="tf-btn" title="Copy" onClick={handleCopy}><CopyIcon /></button>
             {!locked && (
                 <>
                     <button className="tf-btn" title="Edit" onClick={() => onEdit(command)}><EditIcon /></button>
-                    <button className="tf-btn" title="Duplicate" onClick={() => onDuplicate(command)}><DuplicateIcon /></button>
-                    <button className="tf-btn" title="Transfer to other scope" onClick={() => onMove(command.id)}><TransferIcon /></button>
-                    {onExport && <button className="tf-btn" title="Export" onClick={() => onExport(command.id)}><ExportIcon /></button>}
-                    <button className="tf-btn tf-btn-danger" title="Delete" onClick={() => onDelete(command.id)}><TrashIcon /></button>
+                    <button
+                        className="tf-btn"
+                        title="More actions"
+                        aria-label="More actions"
+                        aria-expanded={menuOpen}
+                        onClick={() => setMenuOpen(o => !o)}
+                    >
+                        <MoreIcon />
+                    </button>
+                    {menuOpen && (
+                        <div className="actions-menu">
+                            <button className="tf-btn" title="Duplicate" onClick={afterMenu(() => onDuplicate(command))}><DuplicateIcon /></button>
+                            <button className="tf-btn" title="Transfer to other scope" onClick={afterMenu(() => onMove(command.id))}><TransferIcon /></button>
+                            {onExport && <button className="tf-btn" title="Export" onClick={afterMenu(() => onExport(command.id))}><ExportIcon /></button>}
+                            <button className="tf-btn tf-btn-danger" title="Delete" onClick={afterMenu(() => onDelete(command.id))}><TrashIcon /></button>
+                        </div>
+                    )}
                 </>
             )}
         </div>

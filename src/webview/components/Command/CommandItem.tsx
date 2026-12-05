@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { Command } from '../../types';
 import { CommandInputs } from './CommandInputs';
 import { CommandActions } from './CommandActions';
@@ -31,6 +31,7 @@ interface CommandItemProps {
 export const CommandItem: React.FC<CommandItemProps> = ({
     command, isFirst, isLast, onRun, onEdit, onDelete, onMove, onMoveUp, onMoveDown, onExport, onDuplicate, onCopy, locked
 }) => {
+    const rootRef = useRef<HTMLDivElement>(null);
     const [inputs, setInputs] = useState<Record<string, string>>({});
 
     const variables = useMemo(() => {
@@ -44,7 +45,7 @@ export const CommandItem: React.FC<CommandItemProps> = ({
     };
 
     return (
-        <div className="command-item">
+        <div className="command-item" ref={rootRef}>
             {!locked && (
                 <div className="move-left">
                     <div className="move-buttons">
@@ -63,6 +64,7 @@ export const CommandItem: React.FC<CommandItemProps> = ({
                     variables={variables}
                     inputs={inputs}
                     onInputChange={handleInputChange}
+                    onSubmit={() => rootRef.current?.querySelector<HTMLButtonElement>('.tf-btn-run')?.click()}
                 />
             </div>
             <CommandActions

@@ -50,3 +50,8 @@ test('import parsing rejects invalid items and strips extra fields', () => {
     assert.ok(parseFlowsImport({ flows: [{ id: 'f', title: 't', sequence: ['a'] }] }));
     assert.equal(parseFlowsImport('x'), null);
 });
+
+test('interpolateVariables substitutes in a single pass', () => {
+    assert.equal(interpolateVariables('echo $A $B', { A: '$B', B: 'x' }), `echo '$B' x`);
+    assert.equal(interpolateVariables('echo $A1', { A: 'x' }), 'echo $A1');
+});

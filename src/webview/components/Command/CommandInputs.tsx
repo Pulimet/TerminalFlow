@@ -7,6 +7,7 @@ interface CommandInputsProps {
     variables: string[];
     inputs: Record<string, string>;
     onInputChange: (variable: string, value: string) => void;
+    onSubmit?: () => void;
 }
 
 /**
@@ -14,7 +15,7 @@ interface CommandInputsProps {
  * @param props The component props.
  * @returns The rendered CommandInputs component or null if no variables.
  */
-export const CommandInputs: React.FC<CommandInputsProps> = ({ variables, inputs, onInputChange }) => {
+export const CommandInputs: React.FC<CommandInputsProps> = ({ variables, inputs, onInputChange, onSubmit }) => {
     if (variables.length === 0) {
         return null;
     }
@@ -28,6 +29,7 @@ export const CommandInputs: React.FC<CommandInputsProps> = ({ variables, inputs,
                         type="text"
                         value={inputs[v] || ''}
                         onChange={(e) => onInputChange(v, e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' && onSubmit) { e.preventDefault(); onSubmit(); } }}
                         placeholder={`Default: system $${v}`}
                     />
                 </div>

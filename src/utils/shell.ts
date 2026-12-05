@@ -24,14 +24,13 @@ const SAFE_VALUE = /^[A-Za-z0-9_@%+=:,./~-]*$/;
  * Values with control characters are rejected; values with shell metacharacters are quoted.
  */
 export function interpolateVariables(command: string, variables: Record<string, string> | undefined, shell: ShellKind = 'posix'): string {
-    let result = command;
-    for (const [name, value] of Object.entries(variables || {})) {
-        if (!value) continue;
+    const values = variables || {};
+    return command.replace(/\$(\w+)/g, (token, name: string) => {
+        const value = values[name];
+        if (!value) return token;
         if (CONTROL_CHARS.test(value)) throw new Error(`Variable $${name} contains control characters.`);
-        const safe = SAFE_VALUE.test(value) ? value : shellQuote(value, shell);
-        result = result.replace(new RegExp(`\\$${name}(?!\\w)`, 'g'), () => safe);
-    }
-    return result;
+        return SAFE_VALUE.test(value) ? value : shellQuote(value, shell);
+    });
 }
 
 export function getChainSeparator(shell: ShellKind): string {

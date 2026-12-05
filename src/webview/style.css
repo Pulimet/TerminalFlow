@@ -918,3 +918,21 @@ button.primary:hover {
 .sequence-custom {
     color: var(--vscode-terminal-ansiYellow, #e5c07b);
 }
+
+/* Run feedback, empty-parameter hint, actions menu */
+.tf-btn-run.ran {
+    background-color: var(--vscode-testing-iconPassed, #3fb950);
+}
+
+.tf-btn-run.has-empty:not(.ran) {
+    box-shadow: inset 0 0 0 1px var(--vscode-editorWarning-foreground, #cca700);
+}
+
+.actions-menu {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--vscode-widget-border);
+    border-radius: 5px;
+    background-color: var(--vscode-editorWidget-background);
+}
