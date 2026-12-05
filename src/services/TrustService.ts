@@ -32,6 +32,7 @@ export class TrustService {
             vscode.window.showErrorMessage('Terminal Flow: workspace commands cannot run until you trust this workspace.');
             return false;
         }
+        if (!vscode.workspace.getConfiguration('terminalFlow').get<boolean>('requireApprovalForWorkspaceCommands', false)) return true;
         const approved = this.approved;
         const pending = workspaceItems.filter(i => approved[i.key] !== hash(i.text));
         if (!pending.length) return true;

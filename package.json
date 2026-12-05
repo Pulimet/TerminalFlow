@@ -95,6 +95,11 @@
                     "default": true,
                     "description": "Print the title of the command before executing it."
                 },
+                "terminalFlow.requireApprovalForWorkspaceCommands": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Ask for confirmation before running commands from .terminal that were not created in this workspace. Workspace Trust is always enforced."
+                },
                 "terminalFlow.newTerminalDelay": {
                     "type": "number",
                     "default": 1500,
