@@ -4,39 +4,41 @@ import { TerminalFlowProvider } from './providers/TerminalFlowProvider';
 import { CommandRunner } from './services/CommandRunner';
 import { TerminalService } from './services/TerminalService';
 import { FlowRunner } from './services/FlowRunner';
+import { TrustService } from './services/TrustService';
 import { searchAndRun } from './utils/searchAndRun';
+import { Variables } from './shared/types';
+import { log } from './utils/logger';
 
-/**
- * Activates the extension.
- * @param context The extension context.
- */
+/** Command arguments can come from other extensions or keybindings, so keep only string values. */
+function sanitizeVariables(value: unknown): Variables | undefined {
+    if (typeof value !== 'object' || value === null) return undefined;
+    const out: Variables = {};
+    for (const [k, v] of Object.entries(value)) if (/^\w{1,100}$/.test(k) && typeof v === 'string') out[k] = v;
+    return out;
+}
+
 export function activate(context: vscode.ExtensionContext) {
-    console.log('Terminal Flow starting...');
-    const rootPath = vscode.workspace.workspaceFolders ? vscode.workspace.workspaceFolders[0].uri.fsPath : '';
-
-    if (!rootPath) { console.log('No workspace folder found, Terminal Flow disabled.'); return; }
+    const rootPath = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+    if (!rootPath) { log.info('No workspace folder found, Terminal Flow disabled.'); return; }
 
     const dataManager = new DataManager(rootPath);
     const terminalService = new TerminalService();
-    const commandRunner = new CommandRunner(dataManager, terminalService);
-    const flowRunner = new FlowRunner(dataManager, terminalService, commandRunner);
-
-    const provider = new TerminalFlowProvider(context, dataManager);
-    context.subscriptions.push(vscode.window.registerWebviewViewProvider(TerminalFlowProvider.viewType, provider));
+    const trust = new TrustService(context.workspaceState);
+    const commandRunner = new CommandRunner(dataManager, terminalService, trust);
+    const flowRunner = new FlowRunner(dataManager, terminalService, commandRunner, trust);
+    const provider = new TerminalFlowProvider(context, dataManager, trust);
 
     context.subscriptions.push(
+        dataManager, terminalService, provider, { dispose: () => log.dispose() },
+        vscode.window.registerWebviewViewProvider(TerminalFlowProvider.viewType, provider),
         vscode.commands.registerCommand('terminal-flow.searchAndRun', () => searchAndRun(dataManager, commandRunner, flowRunner)),
-        vscode.commands.registerCommand('terminal-flow.runCommand', (id: string, interpolatedCommand?: string) => commandRunner.runCommand(id, interpolatedCommand)),
+        vscode.commands.registerCommand('terminal-flow.runCommand', (id: string, variables?: unknown) => commandRunner.runCommand(id, sanitizeVariables(variables))),
+        vscode.commands.registerCommand('terminal-flow.resolveCommandText', (id: string, variables?: unknown) => commandRunner.resolveText(id, sanitizeVariables(variables))),
         vscode.commands.registerCommand('terminal-flow.runFlow', (id: string, fromIndex?: number) => flowRunner.runFlow(id, fromIndex)),
         vscode.commands.registerCommand('terminal-flow.openSettings', () => vscode.commands.executeCommand('workbench.action.openSettings', '@ext:AlexeyKorolev.terminal-flow'))
     );
 
-    context.subscriptions.push(vscode.Disposable.from({ dispose: () => terminalService.dispose() }));
-
-    console.log('Terminal Flow is now active!');
+    log.info('Terminal Flow is active.');
 }
 
-/**
- * Deactivates the extension.
- */
 export function deactivate() { }

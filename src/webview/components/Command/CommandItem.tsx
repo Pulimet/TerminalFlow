@@ -11,7 +11,7 @@ interface CommandItemProps {
     command: Command;
     isFirst: boolean;
     isLast: boolean;
-    onRun: (id: string, interpolatedCommand?: string) => void;
+    onRun: (id: string, variables?: Record<string, string>) => void;
     onEdit: (command: Command) => void;
     onDelete: (id: string) => void;
     onMove: (id: string) => void;
@@ -19,7 +19,7 @@ interface CommandItemProps {
     onMoveDown: (id: string) => void;
     onExport?: (id: string) => void;
     onDuplicate: (command: Command) => void;
-    onCopy: (id: string, interpolatedCommand?: string) => void;
+    onCopy: (id: string, variables?: Record<string, string>) => void;
     locked: boolean;
 }
 

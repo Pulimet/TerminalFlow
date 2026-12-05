@@ -1,3 +1,4 @@
+import type { SendMessage } from '../../hooks/useExtensionData';
 import React from 'react';
 import { Command, Flow } from '../../types';
 import { FlowList } from './FlowList';
@@ -13,7 +14,7 @@ interface FlowViewProps {
     setView: (view: 'list' | 'form') => void;
     editingItem: Flow | undefined;
     setEditingItem: (item: Flow | undefined) => void;
-    sendMessage: (type: string, payload?: any) => void;
+    sendMessage: SendMessage;
     locked: boolean;
 }
 

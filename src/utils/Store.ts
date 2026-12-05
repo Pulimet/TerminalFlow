@@ -1,78 +1,80 @@
-import * as vscode from 'vscode';
 import * as fs from 'fs/promises';
-import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
+import { log } from './logger';
 
 /**
- * A generic class for managing JSON file storage.
- * @template T The type of data stored.
+ * JSON file storage with serialized access and atomic writes.
+ * Files are created lazily on first write with owner-only permissions.
  */
 export class Store<T> {
     private filePath: string;
-    private defaultValue: T;
+    private queue: Promise<unknown> = Promise.resolve();
 
-    /**
-     * Creates an instance of Store.
-     * @param dirPath The directory path where the file is located.
-     * @param fileName The name of the file.
-     * @param initialData The default data to initialize the file with if it doesn't exist.
-     */
-    constructor(private dirPath: string, private fileName: string, initialData: T) {
+    constructor(private dirPath: string, private fileName: string, private defaultValue: T) {
         this.filePath = path.join(dirPath, fileName);
-        this.defaultValue = initialData;
-        this.ensureFile(initialData);
     }
 
-    /**
-     * Ensures that the storage file and directory exist.
-     * @param initialData The data to write if the file needs to be created.
-     */
-    private ensureFile(initialData: T) {
-        if (!existsSync(this.dirPath)) {
-            mkdirSync(this.dirPath, { recursive: true });
-        }
-        if (!existsSync(this.filePath)) {
-            writeFileSync(this.filePath, JSON.stringify(initialData, null, 2));
-        }
+    /** Runs tasks one at a time so read-modify-write cycles never interleave. */
+    private enqueue<R>(task: () => Promise<R>): Promise<R> {
+        const run = this.queue.then(task, task);
+        this.queue = run.catch(() => undefined);
+        return run;
     }
 
-    /**
-     * Reads data from the storage file.
-     * @returns A promise that resolves to the stored data.
-     */
-    public async read(): Promise<T> {
+    private clone(): T { return JSON.parse(JSON.stringify(this.defaultValue)) as T; }
+
+    private async readRaw(): Promise<T> {
+        let content: string;
         try {
-            if (existsSync(this.filePath)) {
-                const content = await fs.readFile(this.filePath, 'utf8');
-                if (!content.trim()) return this.defaultValue;
-                return JSON.parse(content) as T;
+            content = await fs.readFile(this.filePath, 'utf8');
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === 'ENOENT') return this.clone();
+            throw error;
+        }
+        if (!content.trim()) return this.clone();
+        try {
+            return JSON.parse(content) as T;
+        } catch (error) {
+            await this.backupCorrupt();
+            throw error;
+        }
+    }
+
+    private async backupCorrupt() {
+        const backup = `${this.filePath}.${Date.now()}.bak`;
+        try { await fs.copyFile(this.filePath, backup); } catch { /* best effort */ }
+        log.error(`${this.fileName} is not valid JSON. A backup was saved to ${backup}.`, true);
+    }
+
+    private async writeRaw(data: T): Promise<void> {
+        await fs.mkdir(this.dirPath, { recursive: true, mode: 0o700 });
+        const tmp = `${this.filePath}.${process.pid}.${Date.now()}.tmp`;
+        await fs.writeFile(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
+        await fs.rename(tmp, this.filePath);
+    }
+
+    /** Reads the stored data, falling back to the default when missing or unreadable. */
+    public read(): Promise<T> {
+        return this.enqueue(async () => {
+            try { return await this.readRaw(); } catch (error) {
+                log.error(`Failed to read ${this.fileName}: ${error}`);
+                return this.clone();
             }
-        } catch (error) {
-            console.error(`Error reading ${this.fileName}:`, error);
-            vscode.window.showErrorMessage(`Failed to read ${this.fileName} configuration.`);
-        }
-        return this.defaultValue;
+        });
     }
 
-    /**
-     * Writes data to the storage file.
-     * @param data The data to write.
-     * @returns A promise that resolves when writing is complete.
-     */
-    public async write(data: T): Promise<void> {
-        try {
-            await fs.writeFile(this.filePath, JSON.stringify(data, null, 2));
-        } catch (error) {
-            console.error(`Error writing ${this.fileName}:`, error);
-            vscode.window.showErrorMessage(`Failed to save ${this.fileName}.`);
-        }
+    /** Atomically applies `fn` to the current data and persists the result. */
+    public update(fn: (current: T) => T | Promise<T>): Promise<void> {
+        return this.enqueue(async () => {
+            try {
+                let current: T;
+                try { current = await this.readRaw(); } catch { current = this.clone(); }
+                await this.writeRaw(await fn(current));
+            } catch (error) {
+                log.error(`Failed to save ${this.fileName}: ${error}`, true);
+            }
+        });
     }
 
-    /**
-     * Gets the directory path of the store.
-     * @returns The directory path.
-     */
-    public getPath(): string {
-        return this.dirPath;
-    }
+    public write(data: T): Promise<void> { return this.update(() => data); }
 }

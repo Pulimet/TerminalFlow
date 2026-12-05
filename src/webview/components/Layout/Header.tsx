@@ -47,6 +47,8 @@ export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, sh
                 <button
                     className={`tf-btn lock-button ${locked ? '' : 'unlocked'}`}
                     onClick={onToggleLock}
+                    aria-label={locked ? 'Enable editing' : 'Lock editing'}
+                    aria-pressed={!locked}
                     title={locked ? 'Locked: click to enable editing' : 'Editing enabled: click to lock'}
                 >
                     {locked ? <LockIcon /> : <UnlockIcon />}
@@ -55,6 +57,7 @@ export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, sh
                     <button
                         className="add-button"
                         onClick={onAdd}
+                        aria-label={`Add ${tab === 'commands' ? 'Command' : 'Flow'}`}
                         title={`Add ${tab === 'commands' ? 'Command' : 'Flow'}`}
                     >
                         <PlusIcon />

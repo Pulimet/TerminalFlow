@@ -1,67 +1,80 @@
 import * as vscode from 'vscode';
+import { randomBytes } from 'crypto';
 import { DataManager } from '../services/DataManager';
-import { handleWebviewMessage } from './messageHandler';
+import { TrustService } from '../services/TrustService';
+import { ViewState } from './ViewState';
+import { createHandlers, handleWebviewMessage } from './messageHandler';
+import { UpdateDataMessage } from '../shared/types';
 
-export class TerminalFlowProvider implements vscode.WebviewViewProvider {
+export class TerminalFlowProvider implements vscode.WebviewViewProvider, vscode.Disposable {
     public static readonly viewType = 'terminal-flow-view';
     private _view?: vscode.WebviewView;
-    private _scope: 'workspace' | 'user';
-    private _tab: 'commands' | 'flows';
+    private state: ViewState;
+    private disposables: vscode.Disposable[] = [];
+    private viewDisposables: vscode.Disposable[] = [];
 
-    constructor(private readonly _context: vscode.ExtensionContext, private readonly _dataManager: DataManager) {
-        this._scope = this._context.workspaceState.get<'workspace' | 'user'>('terminal-flow.scope', 'workspace');
-        this._tab = this._context.workspaceState.get<'commands' | 'flows'>('terminal-flow.tab', 'commands');
-        this._dataManager.onDidChangeData(() => this.refreshData());
+    constructor(
+        private readonly _context: vscode.ExtensionContext,
+        private readonly _dataManager: DataManager,
+        private readonly _trust: TrustService
+    ) {
+        this.state = new ViewState(_context.workspaceState);
+        this.disposables.push(this._dataManager.onDidChangeData(() => this.refreshData()));
     }
 
     public resolveWebviewView(webviewView: vscode.WebviewView) {
+        this.viewDisposables.forEach(d => d.dispose());
         this._view = webviewView;
-        webviewView.webview.options = { enableScripts: true, localResourceRoots: [this._context.extensionUri] };
-        webviewView.webview.html = this._getHtmlForWebview(webviewView.webview);
+        const distUri = vscode.Uri.joinPath(this._context.extensionUri, 'dist');
+        webviewView.webview.options = { enableScripts: true, localResourceRoots: [distUri] };
+        webviewView.webview.html = this._getHtmlForWebview(webviewView.webview, distUri);
 
-        webviewView.webview.onDidReceiveMessage((data) => handleWebviewMessage(
-            data, this._dataManager, this._context,
-            () => this._scope, (s) => { this._scope = s; },
-            (t) => { this._tab = t; }, () => this.refreshData()
-        ));
+        const handlers = createHandlers({ dataManager: this._dataManager, trust: this._trust, state: this.state, refresh: () => this.refreshData() });
+        this.viewDisposables = [
+            webviewView.webview.onDidReceiveMessage(data => handleWebviewMessage(data, handlers)),
+            webviewView.onDidChangeVisibility(() => { if (webviewView.visible) this.refreshData(); }),
+            webviewView.onDidDispose(() => { if (this._view === webviewView) this._view = undefined; })
+        ];
         this.refreshData();
     }
 
     private async refreshData() {
-        if (this._view) {
-            this._view.webview.postMessage({
-                type: 'updateData',
-                commands: await this._dataManager.commandService.getCommands(),
-                flows: await this._dataManager.flowService.getFlows(),
-                commandCategoryOrder: await this._dataManager.commandService.getCategoryOrder(this._scope),
-                flowCategoryOrder: await this._dataManager.flowService.getCategoryOrder(this._scope),
-                scope: this._scope,
-                tab: this._tab
-            });
-        }
+        const view = this._view;
+        if (!view || !view.visible) return;
+        const { commandService, flowService } = this._dataManager;
+        const { scope, tab } = this.state;
+        const [commands, flows, commandCategoryOrder, flowCategoryOrder] = await Promise.all([
+            commandService.getCommands(), flowService.getFlows(),
+            commandService.getCategoryOrder(scope), flowService.getCategoryOrder(scope)
+        ]);
+        const message: UpdateDataMessage = { type: 'updateData', commands, flows, commandCategoryOrder, flowCategoryOrder, scope, tab };
+        view.webview.postMessage(message);
     }
 
-    private _getHtmlForWebview(webview: vscode.Webview) {
-        const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(this._context.extensionUri, 'dist', 'webview.js'));
-        const styleMainUri = webview.asWebviewUri(vscode.Uri.joinPath(this._context.extensionUri, 'dist', 'webview.css'));
-        const nonce = getNonce();
+    private _getHtmlForWebview(webview: vscode.Webview, distUri: vscode.Uri) {
+        const scriptUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'webview.js'));
+        const styleMainUri = webview.asWebviewUri(vscode.Uri.joinPath(distUri, 'webview.css'));
+        const nonce = randomBytes(16).toString('base64');
+        const csp = [
+            `default-src 'none'`,
+            `style-src ${webview.cspSource}`,
+            `script-src 'nonce-${nonce}'`
+        ].join('; ');
 
         return `<!DOCTYPE html>
             <html lang="en">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
+                <meta http-equiv="Content-Security-Policy" content="${csp}">
                 <link href="${styleMainUri}" rel="stylesheet">
                 <title>Terminal Flow</title>
             </head>
             <body><div id="root"></div><script nonce="${nonce}" src="${scriptUri}"></script></body></html>`;
     }
-}
 
-function getNonce() {
-    let text = '';
-    const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-    for (let i = 0; i < 32; i++) text += possible.charAt(Math.floor(Math.random() * possible.length));
-    return text;
+    public dispose() {
+        this.viewDisposables.forEach(d => d.dispose());
+        this.disposables.forEach(d => d.dispose());
+    }
 }

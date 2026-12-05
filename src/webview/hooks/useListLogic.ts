@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useDeferredValue } from 'react';
+import { usePersistedState } from './usePersistedState';
 import { useCategoryState } from './useCategoryState';
 
 interface BaseItem { id: string; category?: string; }
@@ -11,27 +12,28 @@ interface UseListLogicProps<T extends BaseItem> {
 
 export const useListLogic = <T extends BaseItem>(props: UseListLogicProps<T>) => {
     const { items, categoryOrder, storageKey, filterCallback, onReorderItems, onReorderCategories } = props;
-    const [searchQuery, setSearchQuery] = useState('');
+    const [searchQuery, setSearchQuery] = usePersistedState(`${storageKey}.search`, '');
+    const deferredQuery = useDeferredValue(searchQuery);
 
     const filteredItems = useMemo(() => {
-        if (!searchQuery.trim()) return items;
-        const query = searchQuery.toLowerCase();
+        if (!deferredQuery.trim()) return items;
+        const query = deferredQuery.toLowerCase();
         return items.filter(i => filterCallback(i, query));
-    }, [items, searchQuery, filterCallback]);
+    }, [items, deferredQuery, filterCallback]);
 
-    const groupedItems = filteredItems.reduce((acc, item) => {
+    const groupedItems = useMemo(() => filteredItems.reduce((acc, item) => {
         const cat = item.category || 'Uncategorized';
         if (!acc[cat]) acc[cat] = [];
         acc[cat].push(item);
         return acc;
-    }, {} as Record<string, T[]>);
+    }, {} as Record<string, T[]>), [filteredItems]);
 
-    const sortedCategories = Object.keys(groupedItems).sort((a, b) => {
+    const sortedCategories = useMemo(() => Object.keys(groupedItems).sort((a, b) => {
         const iA = categoryOrder.indexOf(a), iB = categoryOrder.indexOf(b);
         if (iA === -1 && iB === -1) return a.localeCompare(b);
         if (iA === -1) return 1; if (iB === -1) return -1;
         return iA - iB;
-    });
+    }), [groupedItems, categoryOrder]);
 
     const { expandedCategories, toggleCategory, expandAll, collapseAll } = useCategoryState(sortedCategories, storageKey);
 

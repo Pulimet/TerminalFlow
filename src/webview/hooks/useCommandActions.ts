@@ -1,10 +1,11 @@
+import type { SendMessage } from './useExtensionData';
 import { Command } from '../types';
 
 interface UseCommandActionsProps {
     scope: 'workspace' | 'user';
     setView: (view: 'list' | 'form') => void;
     setEditingItem: (item: Command | undefined) => void;
-    sendMessage: (type: string, payload?: any) => void;
+    sendMessage: SendMessage;
 }
 
 export const useCommandActions = ({ scope, setView, setEditingItem, sendMessage }: UseCommandActionsProps) => {

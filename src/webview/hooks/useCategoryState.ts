@@ -1,18 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { usePersistedState } from './usePersistedState';
 
 /**
  * Custom hook for managing the expanded/collapsed state of categories.
  * @param categories The list of category names.
- * @param storageKey The key used for local storage persistence.
+ * @param storageKey The key used for webview state persistence.
  * @returns An object containing the state and toggle functions.
  */
 export const useCategoryState = (categories: string[], storageKey: string) => {
-    const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>(() => {
-        try {
-            const raw = localStorage.getItem(storageKey);
-            return raw ? JSON.parse(raw) : {};
-        } catch { return {}; }
-    });
+    const [expandedCategories, setExpandedCategories] = usePersistedState<Record<string, boolean>>(storageKey, {});
 
     useEffect(() => {
         setExpandedCategories(prev => {
@@ -27,7 +23,6 @@ export const useCategoryState = (categories: string[], storageKey: string) => {
     const toggleCategory = (category: string) => {
         setExpandedCategories(prev => {
             const next = { ...prev, [category]: !prev[category] };
-            localStorage.setItem(storageKey, JSON.stringify(next));
             return next;
         });
     };
@@ -35,13 +30,11 @@ export const useCategoryState = (categories: string[], storageKey: string) => {
     const expandAll = () => {
         const next = categories.reduce((acc, cat) => ({ ...acc, [cat]: true }), {});
         setExpandedCategories(next);
-        localStorage.setItem(storageKey, JSON.stringify(next));
     };
 
     const collapseAll = () => {
         const next = categories.reduce((acc, cat) => ({ ...acc, [cat]: false }), {});
         setExpandedCategories(next);
-        localStorage.setItem(storageKey, JSON.stringify(next));
     };
 
     return {

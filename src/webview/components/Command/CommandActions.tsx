@@ -9,13 +9,13 @@ interface CommandActionsProps {
     command: Command;
     variables: string[];
     inputs: Record<string, string>;
-    onRun: (id: string, interpolatedCommand?: string) => void;
+    onRun: (id: string, variables?: Record<string, string>) => void;
     onEdit: (command: Command) => void;
     onDelete: (id: string) => void;
     onMove: (id: string) => void;
     onExport?: (id: string) => void;
     onDuplicate: (command: Command) => void;
-    onCopy: (id: string, interpolatedCommand?: string) => void;
+    onCopy: (id: string, variables?: Record<string, string>) => void;
     locked: boolean;
 }
 
@@ -27,24 +27,16 @@ interface CommandActionsProps {
 export const CommandActions: React.FC<CommandActionsProps> = ({
     command, variables, inputs, onRun, onEdit, onDelete, onMove, onExport, onDuplicate, onCopy, locked
 }) => {
-    const getInterpolatedCommand = () => {
-        let result = command.command;
-        variables.forEach(v => {
-            const value = inputs[v];
-            // Blank inputs keep $VAR so the shell resolves it from the system environment
-            if (!value) return;
-            result = result.replace(new RegExp(`\\$${v}(?!\\w)`, 'g'), () => value);
-        });
-        return result;
+    // Only the raw values are sent; the extension host performs the substitution safely.
+    // Blank inputs are omitted so the shell resolves $VAR from the system environment.
+    const getVariables = () => {
+        const filled: Record<string, string> = {};
+        variables.forEach(v => { if (inputs[v]) filled[v] = inputs[v]; });
+        return variables.length ? filled : undefined;
     };
 
-    const handleRun = () => {
-        onRun(command.id, variables.length ? getInterpolatedCommand() : undefined);
-    };
-
-    const handleCopy = () => {
-        onCopy(command.id, variables.length ? getInterpolatedCommand() : undefined);
-    };
+    const handleRun = () => onRun(command.id, getVariables());
+    const handleCopy = () => onCopy(command.id, getVariables());
 
     return (
         <div className="command-actions">

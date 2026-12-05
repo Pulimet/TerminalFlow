@@ -20,7 +20,20 @@
         "onStartupFinished"
     ],
     "main": "./dist/extension.js",
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": "limited",
+            "description": "Workspace commands and flows are not run in untrusted workspaces. Personal commands still work."
+        }
+    },
     "contributes": {
+        "keybindings": [
+            {
+                "command": "terminal-flow.searchAndRun",
+                "key": "ctrl+alt+r",
+                "mac": "cmd+alt+r"
+            }
+        ],
         "viewsContainers": {
             "activitybar": [
                 {
@@ -43,7 +56,8 @@
         "commands": [
             {
                 "command": "terminal-flow.searchAndRun",
-                "title": "Terminal Flow: Search and Run"
+                "title": "Terminal Flow: Search and Run",
+                "icon": "$(search)"
             },
             {
                 "command": "terminal-flow.runCommand",
@@ -62,6 +76,11 @@
         "menus": {
             "view/title": [
                 {
+                    "command": "terminal-flow.searchAndRun",
+                    "when": "view == terminal-flow-view",
+                    "group": "navigation@1"
+                },
+                {
                     "command": "terminal-flow.openSettings",
                     "when": "view == terminal-flow-view",
                     "group": "navigation"
@@ -75,6 +94,13 @@
                     "type": "boolean",
                     "default": true,
                     "description": "Print the title of the command before executing it."
+                },
+                "terminalFlow.newTerminalDelay": {
+                    "type": "number",
+                    "default": 1500,
+                    "minimum": 0,
+                    "maximum": 10000,
+                    "description": "Fallback wait in milliseconds for a new terminal to become ready when shell integration is unavailable."
                 }
             }
         }
@@ -84,7 +110,9 @@
         "compile": "node esbuild.js",
         "watch": "node esbuild.js --watch",
         "package": "node esbuild.js --production",
-        "test-compile": "tsc -p ./"
+        "test-compile": "tsc -p ./",
+        "lint": "tsc --noEmit -p .",
+        "test": "esbuild src/test/*.test.ts --bundle --platform=node --outdir=out/test && node --test out/test/*.test.js"
     },
     "devDependencies": {
         "@types/node": "18.x",

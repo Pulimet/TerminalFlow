@@ -1,66 +1,49 @@
-import { useState, useEffect } from 'react';
-import { Command, Flow } from '../types';
+import { useCallback, useEffect, useState } from 'react';
+import { Command, Flow, Scope, Tab } from '../types';
+import type { UpdateDataMessage, WebviewMessage } from '../../shared/types';
+import { postMessage } from '../vscodeApi';
 
-// Acquire VS Code API
-// @ts-ignore
-const vscode = acquireVsCodeApi();
+/** Sends a message to the extension host; the payload is everything except `type`. */
+export type SendMessage = <T extends WebviewMessage['type']>(
+    type: T, payload?: Omit<Extract<WebviewMessage, { type: T }>, 'type'>
+) => void;
 
 /**
  * Custom hook for interacting with the VS Code extension data.
- * @returns An object containing the data and functions to interact with the extension.
  */
 export const useExtensionData = () => {
     const [commands, setCommands] = useState<Command[]>([]);
     const [flows, setFlows] = useState<Flow[]>([]);
     const [commandCategoryOrder, setCommandCategoryOrder] = useState<string[]>([]);
     const [flowCategoryOrder, setFlowCategoryOrder] = useState<string[]>([]);
-    const [scope, setScopeState] = useState<'workspace' | 'user'>('workspace');
-    const [tab, setTabState] = useState<'commands' | 'flows'>('commands');
+    const [scope, setScopeState] = useState<Scope>('workspace');
+    const [tab, setTabState] = useState<Tab>('commands');
+    const [loaded, setLoaded] = useState(false);
 
     useEffect(() => {
         const handleMessage = (event: MessageEvent) => {
-            const message = event.data;
-            if (message.type === 'updateData') {
-                setCommands(message.commands);
-                setFlows(message.flows);
-                setCommandCategoryOrder(message.commandCategoryOrder || []);
-                setFlowCategoryOrder(message.flowCategoryOrder || []);
-                if (message.scope) setScopeState(message.scope);
-                if (message.tab) setTabState(message.tab);
-            }
+            const message = event.data as UpdateDataMessage;
+            if (message?.type !== 'updateData') return;
+            setCommands(message.commands);
+            setFlows(message.flows);
+            setCommandCategoryOrder(message.commandCategoryOrder || []);
+            setFlowCategoryOrder(message.flowCategoryOrder || []);
+            if (message.scope) setScopeState(message.scope);
+            if (message.tab) setTabState(message.tab);
+            setLoaded(true);
         };
 
         window.addEventListener('message', handleMessage);
-        // @ts-ignore
-        vscode.postMessage({ type: 'refresh' });
-
+        postMessage({ type: 'refresh' });
         return () => window.removeEventListener('message', handleMessage);
     }, []);
 
-    const sendMessage = (type: string, payload?: Record<string, unknown>) => {
-        // @ts-ignore
-        vscode.postMessage({ type, ...(payload || {}) });
-    };
+    const sendMessage: SendMessage = useCallback((type, payload) => {
+        postMessage({ type, ...(payload || {}) } as WebviewMessage);
+    }, []);
 
-    const setScope = (newScope: 'workspace' | 'user') => {
-        setScopeState(newScope);
-        sendMessage('saveScope', { scope: newScope });
-    };
+    const setScope = (newScope: Scope) => { setScopeState(newScope); sendMessage('saveScope', { scope: newScope }); };
+    const setTab = (newTab: Tab) => { setTabState(newTab); sendMessage('saveTab', { tab: newTab }); };
 
-    const setTab = (newTab: 'commands' | 'flows') => {
-        setTabState(newTab);
-        sendMessage('saveTab', { tab: newTab });
-    };
-
-    return {
-        commands,
-        flows,
-        commandCategoryOrder,
-        flowCategoryOrder,
-        scope,
-        setScope,
-        tab,
-        setTab,
-        sendMessage
-    };
+    return { commands, flows, commandCategoryOrder, flowCategoryOrder, scope, setScope, tab, setTab, sendMessage, loaded };
 };

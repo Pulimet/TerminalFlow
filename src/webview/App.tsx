@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { usePersistedState } from './hooks/usePersistedState';
 import { useExtensionData } from './hooks/useExtensionData';
 import { Command, Flow } from './types';
 import { Header } from './components/Layout/Header';
@@ -10,15 +11,14 @@ import { FlowView } from './components/Flow/FlowView';
  * @returns The rendered App component.
  */
 const App = () => {
-    const { commands, flows, commandCategoryOrder, flowCategoryOrder, scope, setScope, tab, setTab, sendMessage } = useExtensionData();
-    const [locked, setLocked] = useState<boolean>(() => localStorage.getItem('tf-locked') !== 'false');
+    const { commands, flows, commandCategoryOrder, flowCategoryOrder, scope, setScope, tab, setTab, sendMessage, loaded } = useExtensionData();
+    const [locked, setLocked] = usePersistedState<boolean>('tf-locked', true);
     const [view, setView] = useState<'list' | 'form'>('list');
     const [editingItem, setEditingItem] = useState<Command | Flow | undefined>(undefined);
 
     const toggleLock = () => {
         const next = !locked;
         setLocked(next);
-        localStorage.setItem('tf-locked', String(next));
         if (next) { setView('list'); setEditingItem(undefined); }
     };
 
@@ -39,7 +39,8 @@ const App = () => {
                 onToggleLock={toggleLock}
                 onAdd={handleAdd}
             />
-            <div className="content">
+            <div className="content" aria-busy={!loaded}>
+                {!loaded && <div className="empty-state">Loading...</div>}
                 {tab === 'commands' ? (
                     <CommandView
                         commands={commands}

@@ -1,28 +1,5 @@
-/**
- * Represents a command that can be executed.
- */
-export interface Command {
-    id: string;
-    title: string;
-    description: string;
-    category: string;
-    command: string;
-    runInNewTerminal?: boolean;
-    source?: 'workspace' | 'user';
-}
-
-/**
- * Represents a flow (sequence of commands).
- */
-export interface Flow {
-    id: string;
-    title: string;
-    description: string;
-    category: string;
-    sequence: string[];
-    runInNewTerminal?: boolean;
-    source?: 'workspace' | 'user';
-}
+export type { Scope, Tab, Command, Flow, Variables } from '../shared/types';
+import type { Command } from '../shared/types';
 
 /**
  * Props for command components.

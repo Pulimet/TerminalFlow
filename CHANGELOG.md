@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Security and reliability
+- Workspace commands now need a trusted workspace and a one-time approval; the extension host builds the final command (variable values are shell-quoted, never taken from the webview).
+- Webview messages and imported files are validated; the CSP no longer allows inline styles; data files are written atomically with owner-only permissions; corrupt files are backed up to `.bak`.
+- Flows stop at the first failing step when shell integration is available; shell-aware chaining for PowerShell.
+- New setting `terminalFlow.newTerminalDelay`, keybinding `Cmd/Ctrl+Alt+R` (Search and Run), `/` focuses search, filter and expanded state persist across view reloads.
+
 ### Added
 - **Lock/Unlock editing**: The UI is locked by default. Unlock from the header to add, edit, delete, duplicate, transfer, reorder, import/export and rename. Run and Copy always stay available.
 - **Custom command step in flows**: Add an inline shell command to a flow without creating a library command.

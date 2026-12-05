@@ -1,10 +1,11 @@
+import type { SendMessage } from './useExtensionData';
 import { Flow } from '../types';
 
 interface UseFlowActionsProps {
     scope: 'workspace' | 'user';
     setView: (view: 'list' | 'form') => void;
     setEditingItem: (item: Flow | undefined) => void;
-    sendMessage: (type: string, payload?: any) => void;
+    sendMessage: SendMessage;
 }
 
 export const useFlowActions = ({ scope, setView, setEditingItem, sendMessage }: UseFlowActionsProps) => {
