@@ -21,10 +21,16 @@ Run complex shell commands instantly from the sidebar — no need to remember or
 Use the **Terminal Flow: Search and Run** command from the command palette to instantly find and run your commands or flows without opening the sidebar.
 
 ### 📝 Variable Interpolation
-Use variables like `$filename` or `$branch` in your commands. Terminal Flow will prompt you to fill in these values before execution, making your commands reusable and dynamic.
+Use variables like `$filename` or `$branch` in your commands. Terminal Flow will prompt you to fill in these values before execution, making your commands reusable and dynamic. Variables left blank fall back to the system environment variable of the same name.
 
 ### 🔗 Command Flows
 Chain multiple commands together into reproducible workflows (e.g., *Build → Test → Deploy*). Commands execute sequentially, each waiting for the previous to succeed.
+
+### 🔒 Lock Mode
+The UI is locked by default to prevent accidental changes. Click the lock in the header to enable editing, category rename and reordering. Run and Copy always work.
+
+### ⌨ Custom Flow Commands
+Add an inline shell command as a flow step without saving it to your command library.
 
 ### ⏱ Built-in Sleep & Echo
 Insert **sleep** (with configurable delay) and **echo** (with custom messages) steps directly into flows — no need to create separate commands for them.

@@ -67,6 +67,22 @@ export class BaseService<T extends BaseItem> {
         this.fireChange();
     }
 
+    public async renameCategory(oldName: string, newName: string, scope: 'workspace' | 'user' = 'workspace') {
+        const target = newName.trim();
+        if (!target || target === oldName) return;
+        const isUser = scope === 'user' && !!this.userStore;
+        const store = isUser ? this.userStore! : this.wsStore;
+        const catStore = isUser ? this.userCatStore! : this.wsCatStore;
+        const items = await store.read();
+        const matches = (i: T) => (i.category || 'Uncategorized') === oldName;
+        if (!items.some(matches)) return;
+        await store.write(items.map(i => matches(i) ? { ...i, category: target } : i));
+        const order = await catStore.read();
+        const renamed = order.map(c => c === oldName ? target : c);
+        await catStore.write(renamed.filter((c, idx) => renamed.indexOf(c) === idx));
+        this.fireChange();
+    }
+
     public async getItemsByIds(ids: string[]): Promise<T[]> { return (await this.getItems()).filter(i => ids.includes(i.id)); }
 
     public async importItems(items: T[]) {

@@ -486,45 +486,10 @@ body {
 .command-actions,
 .flow-actions {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.action-row {
-    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 4px;
-}
-
-.command-actions button,
-.flow-actions button {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: var(--vscode-foreground);
-    padding: 0;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 3px;
-    opacity: 0.7;
-}
-
-.move-buttons button {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: var(--vscode-foreground);
-    padding: 2px 4px;
-    opacity: 0.7;
-}
-
-.command-actions button:hover,
-.flow-actions button:hover,
-.move-buttons button:hover {
-    opacity: 1;
-    background-color: var(--vscode-toolbar-hoverBackground);
+    max-width: 92px;
 }
 
 .move-left {
@@ -537,27 +502,7 @@ body {
 .move-buttons {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-}
-
-.move-buttons button {
-    font-size: 8px;
-    padding: 0 4px;
-    /* Reduced padding */
-    line-height: 1;
-    /* Tighter line height */
-    height: 12px;
-    /* Fixed height for consistency */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.5;
-    /* Slightly more transparent */
-}
-
-.move-buttons button:hover {
-    opacity: 1;
-    background-color: var(--vscode-toolbar-hoverBackground);
+    gap: 2px;
 }
 
 /* Forms */
@@ -739,17 +684,9 @@ button.primary:hover {
     flex: 1;
 }
 
-.sequence-actions button {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: 10px;
-    padding: 2px;
-    color: var(--vscode-foreground);
-}
-
-.sequence-actions button:hover {
-    background-color: var(--vscode-toolbar-hoverBackground);
+.sequence-actions {
+    display: flex;
+    gap: 2px;
 }
 
 
@@ -852,4 +789,119 @@ button.primary:hover {
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
+}
+
+/* Shared icon buttons */
+.tf-icon {
+    display: block;
+    flex-shrink: 0;
+}
+
+.tf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--vscode-icon-foreground, var(--vscode-foreground));
+    cursor: pointer;
+    opacity: 0.75;
+    transition: background-color 0.12s, opacity 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.tf-btn:hover:not(:disabled) {
+    opacity: 1;
+    background-color: var(--vscode-toolbar-hoverBackground);
+}
+
+.tf-btn:focus-visible {
+    outline: 1px solid var(--vscode-focusBorder);
+    outline-offset: 1px;
+}
+
+.tf-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+}
+
+.tf-btn-sm {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.tf-btn-run {
+    opacity: 1;
+    color: var(--vscode-button-foreground);
+    background-color: var(--vscode-button-background);
+}
+
+.tf-btn-run:hover:not(:disabled) {
+    background-color: var(--vscode-button-hoverBackground);
+}
+
+.tf-btn-danger:hover:not(:disabled) {
+    color: var(--vscode-errorForeground, #f48771);
+    background-color: color-mix(in srgb, var(--vscode-errorForeground, #f48771) 15%, transparent);
+}
+
+/* Header actions & lock */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lock-button {
+    border-color: var(--vscode-widget-border, transparent);
+}
+
+.lock-button.unlocked {
+    opacity: 1;
+    color: var(--vscode-button-foreground);
+    background-color: var(--vscode-button-background);
+}
+
+.add-button {
+    border-radius: 5px;
+}
+
+/* Category header actions and rename */
+.category-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+}
+
+.category-rename {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+    text-transform: none;
+}
+
+.category-rename input {
+    flex: 1;
+    min-width: 0;
+    padding: 2px 6px;
+    font-size: 12px;
+    color: var(--vscode-input-foreground);
+    background-color: var(--vscode-input-background);
+    border: 1px solid var(--vscode-focusBorder);
+    border-radius: 3px;
+}
+
+.flow-step-custom .flow-step-command,
+.sequence-custom {
+    font-family: var(--vscode-editor-font-family, monospace);
+}
+
+.sequence-custom {
+    color: var(--vscode-terminal-ansiYellow, #e5c07b);
 }

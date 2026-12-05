@@ -21,5 +21,9 @@ export function resolveSpecialCommand(cmdId: string): string | null {
     if (cmdId.startsWith('__echo:')) {
         return `echo "${cmdId.replace('__echo:', '')}"`;
     }
+    if (cmdId.startsWith('__cmd:')) {
+        const text = cmdId.replace('__cmd:', '').trim();
+        return text || null;
+    }
     return null;
 }

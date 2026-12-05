@@ -28,7 +28,7 @@ export const CommandInputs: React.FC<CommandInputsProps> = ({ variables, inputs,
                         type="text"
                         value={inputs[v] || ''}
                         onChange={(e) => onInputChange(v, e.target.value)}
-                        placeholder={`Value for $${v}`}
+                        placeholder={`Default: system $${v}`}
                     />
                 </div>
             ))}

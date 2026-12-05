@@ -30,6 +30,8 @@ export const handleWebviewMessage = async (
         case 'reorderFlows': await dataManager.flowService.setFlows(data.data); break;
         case 'saveCommandCategoryOrder': await dataManager.commandService.saveCategoryOrder(data.data, scope); break;
         case 'saveFlowCategoryOrder': await dataManager.flowService.saveCategoryOrder(data.data, scope); break;
+        case 'renameCommandCategory': await dataManager.commandService.renameCategory(data.oldName, data.newName, scope); break;
+        case 'renameFlowCategory': await dataManager.flowService.renameCategory(data.oldName, data.newName, scope); break;
         case 'moveCommand': await dataManager.commandService.moveCommand(data.id, data.targetSource); break;
         case 'moveFlow': await dataManager.flowService.moveFlow(data.id, data.targetSource); break;
         case 'copyToClipboard': await vscode.env.clipboard.writeText(data.text); vscode.window.showInformationMessage('Command copied to clipboard!'); break;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Flow, Command } from '../../types';
 import { FlowStep } from './FlowStep';
+import { PlayIcon, EditIcon, CopyIcon, DuplicateIcon, TrashIcon, TransferIcon, ExportIcon, UpIcon, DownIcon } from '../Icons';
 
 interface FlowItemProps {
     flow: Flow; commands: Command[]; isFirst: boolean; isLast: boolean;
@@ -10,6 +11,7 @@ interface FlowItemProps {
     onMoveUp: (id: string) => void; onMoveDown: (id: string) => void;
     onExport?: (id: string) => void; onDuplicate: (item: Flow) => void;
     onCopy: (text: string) => void;
+    locked: boolean;
 }
 
 const getFlowScript = (flow: Flow, commands: Command[]) => flow.sequence.map(cmdId => {
@@ -18,11 +20,12 @@ const getFlowScript = (flow: Flow, commands: Command[]) => flow.sequence.map(cmd
         return !isNaN(ms) && ms > 0 ? `echo "Sleeping ${ms}ms..." && sleep ${ms / 1000}` : '';
     }
     if (cmdId.startsWith('__echo:')) return `echo "${cmdId.replace('__echo:', '')}"`;
+    if (cmdId.startsWith('__cmd:')) return cmdId.replace('__cmd:', '').trim();
     return commands.find(c => c.id === cmdId)?.command || '';
 }).filter(Boolean).join(' && ');
 
 export const FlowItem: React.FC<FlowItemProps> = (props) => {
-    const { flow, commands, isFirst, isLast, onRun, onEdit, onDelete, onMove, onRunCommand, onMoveUp, onMoveDown, onExport, onDuplicate, onCopy } = props;
+    const { flow, commands, isFirst, isLast, onRun, onEdit, onDelete, onMove, onRunCommand, onMoveUp, onMoveDown, onExport, onDuplicate, onCopy, locked } = props;
     const [isExpanded, setIsExpanded] = useState(false);
 
     const handleCopyFlow = (e: React.MouseEvent) => {
@@ -34,29 +37,31 @@ export const FlowItem: React.FC<FlowItemProps> = (props) => {
     return (
         <div className="flow-item-wrapper">
             <div className="flow-item">
-                <div className="move-left">
-                    <div className="move-buttons">
-                        <button disabled={isFirst} onClick={() => onMoveUp(flow.id)}>▲</button>
-                        <button disabled={isLast} onClick={() => onMoveDown(flow.id)}>▼</button>
+                {!locked && (
+                    <div className="move-left">
+                        <div className="move-buttons">
+                            <button className="tf-btn tf-btn-sm" title="Move up" disabled={isFirst} onClick={() => onMoveUp(flow.id)}><UpIcon size={12} /></button>
+                            <button className="tf-btn tf-btn-sm" title="Move down" disabled={isLast} onClick={() => onMoveDown(flow.id)}><DownIcon size={12} /></button>
+                        </div>
                     </div>
-                </div>
+                )}
                 <div className="flow-info">
                     <div className="flow-header"><span className="flow-title">{flow.title}</span></div>
                     <div className="flow-description">{flow.description}</div>
                 </div>
                 <div className="flow-right">
                     <div className="flow-actions">
-                        <div className="action-row">
-                            <button title="Duplicate" onClick={() => onDuplicate(flow)}>⧉</button>
-                            <button title="Edit" onClick={() => onEdit(flow)}>✎</button>
-                            {onExport && <button title="Export" onClick={() => onExport(flow.id)}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M9 1h4v4M13 1L7 7M11 13H3V5h6" /></svg></button>}
-                            <button title="Run" onClick={() => onRun(flow.id)}>▶</button>
-                        </div>
-                        <div className="action-row">
-                            <button title="Transfer" onClick={() => onMove(flow.id)}>⇄</button>
-                            <button title="Copy Flow Script" onClick={handleCopyFlow}>📋</button>
-                            <button title="Delete" onClick={() => onDelete(flow.id)}>🗑</button>
-                        </div>
+                        <button className="tf-btn tf-btn-run" title="Run" onClick={() => onRun(flow.id)}><PlayIcon /></button>
+                        <button className="tf-btn" title="Copy Flow Script" onClick={handleCopyFlow}><CopyIcon /></button>
+                        {!locked && (
+                            <>
+                                <button className="tf-btn" title="Edit" onClick={() => onEdit(flow)}><EditIcon /></button>
+                                <button className="tf-btn" title="Duplicate" onClick={() => onDuplicate(flow)}><DuplicateIcon /></button>
+                                <button className="tf-btn" title="Transfer to other scope" onClick={() => onMove(flow.id)}><TransferIcon /></button>
+                                {onExport && <button className="tf-btn" title="Export" onClick={() => onExport(flow.id)}><ExportIcon /></button>}
+                                <button className="tf-btn tf-btn-danger" title="Delete" onClick={() => onDelete(flow.id)}><TrashIcon /></button>
+                            </>
+                        )}
                     </div>
                     <span className="flow-badge">{flow.sequence.length} steps</span>
                 </div>

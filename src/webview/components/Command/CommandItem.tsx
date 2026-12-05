@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Command } from '../../types';
 import { CommandInputs } from './CommandInputs';
 import { CommandActions } from './CommandActions';
+import { UpIcon, DownIcon } from '../Icons';
 
 /**
  * Props for the CommandItem component.
@@ -19,6 +20,7 @@ interface CommandItemProps {
     onExport?: (id: string) => void;
     onDuplicate: (command: Command) => void;
     onCopy: (id: string, interpolatedCommand?: string) => void;
+    locked: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ interface CommandItemProps {
  * @returns The rendered CommandItem component.
  */
 export const CommandItem: React.FC<CommandItemProps> = ({
-    command, isFirst, isLast, onRun, onEdit, onDelete, onMove, onMoveUp, onMoveDown, onExport, onDuplicate, onCopy
+    command, isFirst, isLast, onRun, onEdit, onDelete, onMove, onMoveUp, onMoveDown, onExport, onDuplicate, onCopy, locked
 }) => {
     const [inputs, setInputs] = useState<Record<string, string>>({});
 
@@ -43,12 +45,14 @@ export const CommandItem: React.FC<CommandItemProps> = ({
 
     return (
         <div className="command-item">
-            <div className="move-left">
-                <div className="move-buttons">
-                    <button disabled={isFirst} onClick={() => onMoveUp(command.id)}>▲</button>
-                    <button disabled={isLast} onClick={() => onMoveDown(command.id)}>▼</button>
+            {!locked && (
+                <div className="move-left">
+                    <div className="move-buttons">
+                        <button className="tf-btn tf-btn-sm" title="Move up" disabled={isFirst} onClick={() => onMoveUp(command.id)}><UpIcon size={12} /></button>
+                        <button className="tf-btn tf-btn-sm" title="Move down" disabled={isLast} onClick={() => onMoveDown(command.id)}><DownIcon size={12} /></button>
+                    </div>
                 </div>
-            </div>
+            )}
             <div className="command-info">
                 <div className="command-header">
                     <span className="command-title">{command.title}</span>
@@ -72,6 +76,7 @@ export const CommandItem: React.FC<CommandItemProps> = ({
                 onExport={onExport}
                 onDuplicate={onDuplicate}
                 onCopy={onCopy}
+                locked={locked}
             />
         </div>
     );

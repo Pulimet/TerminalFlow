@@ -48,3 +48,27 @@ export const EchoAdder: React.FC<EchoAdderProps> = ({ echoText, setEchoText, onA
         </div>
     </div>
 );
+
+/**
+ * Props for the CustomCommandAdder component.
+ */
+interface CustomCommandAdderProps {
+    value: string;
+    setValue: (text: string) => void;
+    onAdd: () => void;
+}
+
+/**
+ * Component for adding an inline custom shell command step to a flow.
+ * @param props The component props.
+ * @returns The rendered CustomCommandAdder component.
+ */
+export const CustomCommandAdder: React.FC<CustomCommandAdderProps> = ({ value, setValue, onAdd }) => (
+    <div className="echo-adder">
+        <h4>Custom Command</h4>
+        <div className="echo-controls">
+            <input type="text" value={value} onChange={e => setValue(e.target.value)} placeholder="e.g. npm run build" className="echo-input" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); onAdd(); } }} />
+            <button type="button" className="echo-add-btn" onClick={onAdd}>+ Add Command</button>
+        </div>
+    </div>
+);

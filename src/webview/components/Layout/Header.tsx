@@ -1,4 +1,5 @@
 import React from 'react';
+import { LockIcon, UnlockIcon, PlusIcon } from '../Icons';
 
 interface HeaderProps {
     tab: 'commands' | 'flows';
@@ -7,9 +8,11 @@ interface HeaderProps {
     setScope: (scope: 'workspace' | 'user') => void;
     showAddButton: boolean;
     onAdd: () => void;
+    locked: boolean;
+    onToggleLock: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, showAddButton, onAdd }) => {
+export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, showAddButton, onAdd, locked, onToggleLock }) => {
     return (
         <div className="header">
             <div className="tabs">
@@ -40,15 +43,24 @@ export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, sh
                     Personal
                 </button>
             </div>
-            {showAddButton && (
+            <div className="header-actions">
                 <button
-                    className="add-button"
-                    onClick={onAdd}
-                    title={`Add ${tab === 'commands' ? 'Command' : 'Flow'}`}
+                    className={`tf-btn lock-button ${locked ? '' : 'unlocked'}`}
+                    onClick={onToggleLock}
+                    title={locked ? 'Locked: click to enable editing' : 'Editing enabled: click to lock'}
                 >
-                    +
+                    {locked ? <LockIcon /> : <UnlockIcon />}
                 </button>
-            )}
+                {showAddButton && (
+                    <button
+                        className="add-button"
+                        onClick={onAdd}
+                        title={`Add ${tab === 'commands' ? 'Command' : 'Flow'}`}
+                    >
+                        <PlusIcon />
+                    </button>
+                )}
+            </div>
         </div>
     );
 };

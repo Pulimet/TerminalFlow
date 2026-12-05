@@ -1,5 +1,6 @@
 import React from 'react';
 import { Command } from '../../types';
+import { PlayIcon, EditIcon, CopyIcon, DuplicateIcon, TrashIcon, TransferIcon, ExportIcon } from '../Icons';
 
 /**
  * Props for the CommandActions component.
@@ -15,6 +16,7 @@ interface CommandActionsProps {
     onExport?: (id: string) => void;
     onDuplicate: (command: Command) => void;
     onCopy: (id: string, interpolatedCommand?: string) => void;
+    locked: boolean;
 }
 
 /**
@@ -23,13 +25,15 @@ interface CommandActionsProps {
  * @returns The rendered CommandActions component.
  */
 export const CommandActions: React.FC<CommandActionsProps> = ({
-    command, variables, inputs, onRun, onEdit, onDelete, onMove, onExport, onDuplicate, onCopy
+    command, variables, inputs, onRun, onEdit, onDelete, onMove, onExport, onDuplicate, onCopy, locked
 }) => {
     const getInterpolatedCommand = () => {
         let result = command.command;
         variables.forEach(v => {
-            const value = inputs[v] || '';
-            result = result.replace(new RegExp(`\\$${v}(?!\\w)`, 'g'), value);
+            const value = inputs[v];
+            // Blank inputs keep $VAR so the shell resolves it from the system environment
+            if (!value) return;
+            result = result.replace(new RegExp(`\\$${v}(?!\\w)`, 'g'), () => value);
         });
         return result;
     };
@@ -44,23 +48,17 @@ export const CommandActions: React.FC<CommandActionsProps> = ({
 
     return (
         <div className="command-actions">
-            <div className="action-row">
-                <button title="Duplicate" onClick={() => onDuplicate(command)}>⧉</button>
-                <button title="Edit" onClick={() => onEdit(command)}>✎</button>
-                {onExport && (
-                    <button title="Export" onClick={() => onExport(command.id)}>
-                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-                            <path d="M9 1h4v4M13 1L7 7M11 13H3V5h6" />
-                        </svg>
-                    </button>
-                )}
-                <button title="Run" onClick={handleRun}>▶</button>
-            </div>
-            <div className="action-row">
-                <button title="Transfer" onClick={() => onMove(command.id)}>⇄</button>
-                <button title="Copy" onClick={handleCopy}>📋</button>
-                <button title="Delete" onClick={() => onDelete(command.id)}>🗑</button>
-            </div>
+            <button className="tf-btn tf-btn-run" title="Run" onClick={handleRun}><PlayIcon /></button>
+            <button className="tf-btn" title="Copy" onClick={handleCopy}><CopyIcon /></button>
+            {!locked && (
+                <>
+                    <button className="tf-btn" title="Edit" onClick={() => onEdit(command)}><EditIcon /></button>
+                    <button className="tf-btn" title="Duplicate" onClick={() => onDuplicate(command)}><DuplicateIcon /></button>
+                    <button className="tf-btn" title="Transfer to other scope" onClick={() => onMove(command.id)}><TransferIcon /></button>
+                    {onExport && <button className="tf-btn" title="Export" onClick={() => onExport(command.id)}><ExportIcon /></button>}
+                    <button className="tf-btn tf-btn-danger" title="Delete" onClick={() => onDelete(command.id)}><TrashIcon /></button>
+                </>
+            )}
         </div>
     );
 };

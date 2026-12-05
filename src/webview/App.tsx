@@ -11,8 +11,16 @@ import { FlowView } from './components/Flow/FlowView';
  */
 const App = () => {
     const { commands, flows, commandCategoryOrder, flowCategoryOrder, scope, setScope, tab, setTab, sendMessage } = useExtensionData();
+    const [locked, setLocked] = useState<boolean>(() => localStorage.getItem('tf-locked') !== 'false');
     const [view, setView] = useState<'list' | 'form'>('list');
     const [editingItem, setEditingItem] = useState<Command | Flow | undefined>(undefined);
+
+    const toggleLock = () => {
+        const next = !locked;
+        setLocked(next);
+        localStorage.setItem('tf-locked', String(next));
+        if (next) { setView('list'); setEditingItem(undefined); }
+    };
 
     const handleAdd = () => {
         setEditingItem(undefined);
@@ -26,7 +34,9 @@ const App = () => {
                 setTab={(newTab) => { setTab(newTab); setView('list'); }}
                 scope={scope}
                 setScope={setScope}
-                showAddButton={view === 'list'}
+                showAddButton={view === 'list' && !locked}
+                locked={locked}
+                onToggleLock={toggleLock}
                 onAdd={handleAdd}
             />
             <div className="content">
@@ -40,6 +50,7 @@ const App = () => {
                         editingItem={editingItem as Command}
                         setEditingItem={setEditingItem}
                         sendMessage={sendMessage}
+                        locked={locked}
                     />
                 ) : (
                     <FlowView
@@ -52,6 +63,7 @@ const App = () => {
                         editingItem={editingItem as Flow}
                         setEditingItem={setEditingItem}
                         sendMessage={sendMessage}
+                        locked={locked}
                     />
                 )}
             </div>

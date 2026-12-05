@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Command } from '../../types';
 import { useCategoryState } from '../../hooks/useCategoryState';
-import { SleepAdder, EchoAdder } from './FlowFormHelpers';
+import { SleepAdder, EchoAdder, CustomCommandAdder } from './FlowFormHelpers';
 
 interface FlowCommandPickerProps {
     seq: string[];
@@ -12,6 +12,7 @@ interface FlowCommandPickerProps {
 export const FlowCommandPicker: React.FC<FlowCommandPickerProps> = ({ seq, setSeq, availableCommands }) => {
     const [sleepMs, setSleepMs] = useState('1000');
     const [echoText, setEchoText] = useState('');
+    const [customCmd, setCustomCmd] = useState('');
 
     const cmdsByCat = useMemo(() => {
         const grouped: Record<string, Command[]> = {};
@@ -42,6 +43,7 @@ export const FlowCommandPicker: React.FC<FlowCommandPickerProps> = ({ seq, setSe
                         ))}</div>}
                     </div>
                 ))}</div>
+            <CustomCommandAdder value={customCmd} setValue={setCustomCmd} onAdd={() => { if (customCmd.trim()) setSeq([...seq, `__cmd:${customCmd.trim()}`]); setCustomCmd(''); }} />
             <SleepAdder sleepMs={sleepMs} setSleepMs={setSleepMs} onAdd={() => { if (!isNaN(parseInt(sleepMs))) setSeq([...seq, `__sleep:${sleepMs}`]); }} />
             <EchoAdder echoText={echoText} setEchoText={setEchoText} onAdd={() => { if (echoText.trim()) setSeq([...seq, `__echo:${echoText.trim()}`]); setEchoText(''); }} />
         </div>

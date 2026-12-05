@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **Lock/Unlock editing**: The UI is locked by default. Unlock from the header to add, edit, delete, duplicate, transfer, reorder, import/export and rename. Run and Copy always stay available.
+- **Custom command step in flows**: Add an inline shell command to a flow without creating a library command.
+- **Category rename**: Rename categories inline (unlocked mode). Renaming to an existing category merges them.
+
+### Changed
+- **Redesigned buttons**: New SVG icon buttons with consistent hover, focus, Run and Delete styling.
+- **Variable fallback**: Variables left blank (e.g. `$HOME`) are no longer replaced with an empty string; the shell resolves them from the system environment.
+
 ## [0.0.14] - 2026-03-15
 
 ### Added

@@ -14,14 +14,15 @@ interface FlowViewProps {
     editingItem: Flow | undefined;
     setEditingItem: (item: Flow | undefined) => void;
     sendMessage: (type: string, payload?: any) => void;
+    locked: boolean;
 }
 
 export const FlowView: React.FC<FlowViewProps> = (props) => {
-    const { flows, commands, scope, categoryOrder, view, setView, editingItem, setEditingItem, sendMessage } = props;
+    const { flows, commands, scope, categoryOrder, view, setView, editingItem, setEditingItem, sendMessage, locked } = props;
     const filteredFlows = flows.filter(f => (f.source || 'workspace') === scope);
     const actions = useFlowActions({ scope, setView, setEditingItem, sendMessage });
 
-    if (view === 'form') {
+    if (view === 'form' && !locked) {
         const existingCategories = Array.from(new Set(flows.map(f => f.category || 'General'))).sort();
         return (
             <FlowForm
@@ -50,6 +51,8 @@ export const FlowView: React.FC<FlowViewProps> = (props) => {
             onExportAll={() => actions.handleExport()}
             onImport={actions.handleImport}
             onDuplicate={actions.handleDuplicate}
+            locked={locked}
+            onRenameCategory={(oldName, newName) => sendMessage('renameFlowCategory', { oldName, newName })}
             onCopy={(text) => sendMessage('copyToClipboard', { text })}
         />
     );

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Command } from '../../types';
 import { CommandItem } from './CommandItem';
+import { CategoryHeader } from '../CategoryHeader';
 
 /**
  * Props for the CommandCategory component.
@@ -23,6 +24,8 @@ interface CommandCategoryProps {
     onExport?: (id: string) => void;
     onDuplicate: (command: Command) => void;
     onCopy: (id: string, interpolatedCommand?: string) => void;
+    onRenameCategory: (oldName: string, newName: string) => void;
+    locked: boolean;
 }
 
 /**
@@ -32,21 +35,15 @@ interface CommandCategoryProps {
  */
 export const CommandCategory: React.FC<CommandCategoryProps> = ({
     category, commands, isExpanded, isFirst, isLast, onToggle, onRun, onEdit, onDelete, onMove,
-    onMoveCategoryUp, onMoveCategoryDown, onMoveCommandUp, onMoveCommandDown, onExport, onDuplicate, onCopy
+    onMoveCategoryUp, onMoveCategoryDown, onMoveCommandUp, onMoveCommandDown, onExport, onDuplicate, onCopy, onRenameCategory, locked
 }) => {
     return (
         <div className="category-group">
-            <div className="category-header" onClick={() => onToggle(category)}>
-                <span className={`chevron ${isExpanded ? 'expanded' : ''}`}>›</span>
-                <span className="category-title">{category}</span>
-                <span className="category-count">{commands.length}</span>
-                <div className="category-actions" onClick={(e) => e.stopPropagation()}>
-                    <div className="move-buttons" style={{ flexDirection: 'row', gap: '4px' }}>
-                        <button disabled={isFirst} onClick={() => onMoveCategoryUp(category)} style={{ fontSize: '10px', height: 'auto', padding: '2px 4px' }}>▲</button>
-                        <button disabled={isLast} onClick={() => onMoveCategoryDown(category)} style={{ fontSize: '10px', height: 'auto', padding: '2px 4px' }}>▼</button>
-                    </div>
-                </div>
-            </div>
+            <CategoryHeader
+                category={category} count={commands.length} isExpanded={isExpanded}
+                isFirst={isFirst} isLast={isLast} locked={locked} onToggle={onToggle}
+                onMoveUp={onMoveCategoryUp} onMoveDown={onMoveCategoryDown} onRename={onRenameCategory}
+            />
             {isExpanded && (
                 <div className="category-items">
                     {commands.map((cmd, index) => (
@@ -64,6 +61,7 @@ export const CommandCategory: React.FC<CommandCategoryProps> = ({
                             onExport={onExport}
                             onDuplicate={onDuplicate}
                             onCopy={onCopy}
+                            locked={locked}
                         />
                     ))}
                 </div>

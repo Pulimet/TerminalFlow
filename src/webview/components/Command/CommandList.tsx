@@ -18,6 +18,8 @@ interface Props {
     onImport?: () => void;
     onDuplicate: (command: Command) => void;
     onCopy: (id: string, interpolatedCommand?: string) => void;
+    onRenameCategory: (oldName: string, newName: string) => void;
+    locked: boolean;
 }
 
 const filterCmd = (cmd: Command, q: string) =>
@@ -34,7 +36,7 @@ export const CommandList: React.FC<Props> = (props) => {
             <ListActions
                 onExpandAll={logic.expandAll} onCollapseAll={logic.collapseAll}
                 searchQuery={logic.searchQuery} onSearch={logic.setSearchQuery}
-                onExport={props.onExportAll} onImport={props.onImport}
+                onExport={props.locked ? undefined : props.onExportAll} onImport={props.locked ? undefined : props.onImport}
             />
             {logic.sortedCategories.map((cat, i) => (
                 <CommandCategory
@@ -46,11 +48,12 @@ export const CommandList: React.FC<Props> = (props) => {
                     onMoveCategoryUp={logic.moveCategoryUp} onMoveCategoryDown={logic.moveCategoryDown}
                     onMoveCommandUp={logic.moveItemUp} onMoveCommandDown={logic.moveItemDown}
                     onExport={props.onExport} onDuplicate={props.onDuplicate} onCopy={props.onCopy}
+                    onRenameCategory={props.onRenameCategory} locked={props.locked}
                 />
             ))}
             {logic.filteredItems.length === 0 && (
                 <div className="empty-state">
-                    {logic.searchQuery ? 'No commands match search.' : 'No commands found. Create one.'}
+                    {logic.searchQuery ? 'No commands match search.' : 'No commands found. Unlock to create one.'}
                 </div>
             )}
         </div>
