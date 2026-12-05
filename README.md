@@ -1,6 +1,8 @@
 # What is Terminal Flow?
 Terminal Flow is a VS Code extension that lets you save, organize, and execute shell commands and multi-step workflows without ever leaving your editor. Commands are stored as simple JSON files inside your project, so you can commit them to Git and share them with your entire team.
 
+**Website:** [pulimet.github.io/TerminalFlow](https://pulimet.github.io/TerminalFlow/) (screenshots, feature tour and setup guide)
+
 
 
 ---

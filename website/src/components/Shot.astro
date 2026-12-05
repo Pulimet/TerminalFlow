@@ -1,0 +1,11 @@
+---
+import { shots, type ShotId } from '../data/content';
+interface Props { id: ShotId; class?: string; alt?: string; }
+const { id, class: className = '', alt = shots[id] } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Both theme variants are lazy; CSS hides the inactive one, so the browser never fetches it.
+---
+<span class={`shot ${className}`}>
+  <img class="shot__img shot__img--dark" src={`${base}/screenshots/dark/${id}.webp`} alt={alt} width="1280" height="800" loading="lazy" decoding="async" />
+  <img class="shot__img shot__img--light" src={`${base}/screenshots/light/${id}.webp`} alt={alt} width="1280" height="800" loading="lazy" decoding="async" />
+</span>

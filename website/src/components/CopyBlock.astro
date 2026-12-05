@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+interface Props { code: string; label?: string; lang?: string; }
+const { code, label, lang = 'text' } = Astro.props;
+---
+<figure class="code">
+  {label && <figcaption class="code__label">{label}</figcaption>}
+  <pre class="code__pre" tabindex="0" data-lang={lang}><code>{code}</code></pre>
+  <button class="code__copy" type="button" data-copy={code} aria-label={`Copy ${label ?? 'code'}`}>
+    <span class="code__copy-idle"><Icon name="copy" size={16} /></span>
+    <span class="code__copy-done"><Icon name="check" size={16} /></span>
+    <span class="code__copy-text">Copy</span>
+  </button>
+</figure>

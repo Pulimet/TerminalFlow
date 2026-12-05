@@ -1,0 +1,326 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Shot from '../components/Shot.astro';
+import CopyBlock from '../components/CopyBlock.astro';
+import {
+  site, shots, nav, hero, stats, highlights, audiences, tour, variables, flowSteps, shortcuts,
+  settings, configFiles, galleryFocus, fileTree, chat, integrations, install, finalCta, type ShotId,
+} from '../data/content';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const gallery = Object.keys(shots) as ShotId[];
+const galleryData = JSON.stringify(gallery.map((id) => ({ id, alt: shots[id] })));
+const tourItems = tour.flatMap((g) => g.items);
+---
+<Base>
+  <header class="topbar" data-topbar>
+    <div class="container topbar__inner">
+      <a class="brand" href="#top" aria-label={`${site.name} home`}>
+        <img src={`${base}/icon.webp`} alt="" width="32" height="32" />
+        <span>{site.name}</span>
+      </a>
+      <nav class="topnav" id="topnav" aria-label="Main">
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+      <div class="topbar__actions">
+        <a class="icon-btn" href={site.links.repo} aria-label="GitHub repository"><Icon name="github" size={20} /></a>
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme">
+          <span class="theme-toggle__sun"><Icon name="sun" size={20} /></span>
+          <span class="theme-toggle__moon"><Icon name="moon" size={20} /></span>
+        </button>
+        <button class="icon-btn menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="topnav" aria-label="Open menu">
+          <Icon name="menu" size={20} />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow reveal">{hero.eyebrow} · v{site.version}</p>
+          <h1 class="hero__title reveal">{hero.title} <span class="gradient-text">{hero.titleAccent}</span></h1>
+          <p class="hero__lead reveal">{hero.lead}</p>
+          <div class="hero__ctas reveal">
+            <a class="btn btn--primary" href={hero.primaryCta.href}><Icon name="download" size={18} />{hero.primaryCta.label}</a>
+            <a class="btn btn--ghost" href={hero.secondaryCta.href}>{hero.secondaryCta.label}<Icon name="arrow" size={18} /></a>
+          </div>
+        </div>
+        <div class="hero__visual reveal">
+          <button class="window tilt" type="button" data-open-shot={hero.shot} aria-label="Enlarge screenshot: Terminal Flow overview">
+            <span class="window__bar" aria-hidden="true"><i></i><i></i><i></i></span>
+            <Shot id={hero.shot} />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <ul class="stats" aria-label="Key numbers">
+          {stats.map((s) => (
+            <li class="stat reveal">
+              <span class="stat__value gradient-text">{s.value}</span>
+              <span class="stat__label">{s.label}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="section__head reveal">
+          <p class="eyebrow">Why Terminal Flow</p>
+          <h2 id="features-title">Everything your project runs, in one place</h2>
+          <p class="section__lead">No more scrolling shell history or hunting through READMEs. Commands become named, searchable and shareable actions.</p>
+        </div>
+        <ul class="cards">
+          {highlights.map((h) => (
+            <li class="card glow tilt reveal">
+              <span class="card__icon"><Icon name={h.icon} /></span>
+              <h3>{h.title}</h3>
+              <p>{h.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="audiences" aria-labelledby="audiences-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Who it is for</p>
+          <h2 id="audiences-title">Built for the whole team</h2>
+        </div>
+        <div class="tabs reveal" data-tabs>
+          <div class="tabs__list" role="tablist" aria-label="Audience">
+            {audiences.map((a, i) => (
+              <button class="tabs__tab" role="tab" type="button" id={`tab-${a.id}`} aria-controls={`panel-${a.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{a.label}</button>
+            ))}
+            <span class="tabs__indicator" aria-hidden="true"></span>
+          </div>
+          {audiences.map((a, i) => (
+            <div class="tabs__panel" role="tabpanel" id={`panel-${a.id}`} aria-labelledby={`tab-${a.id}`} tabindex="0" hidden={i !== 0}>
+              <div class="audience">
+                <div class="audience__copy">
+                  <h3>{a.title}</h3>
+                  <p>{a.intro}</p>
+                  <ul class="checks">
+                    {a.points.map((p) => <li><Icon name="check" size={18} /><span>{p}</span></li>)}
+                  </ul>
+                </div>
+                <div class="audience__shots">
+                  {a.shots.map((id, j) => (
+                    <button class={`frame tilt ${j === 0 ? 'frame--main' : ''}`} type="button" data-open-shot={id} aria-label={`Enlarge screenshot: ${shots[id]}`}>
+                      <Shot id={id} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tour" aria-labelledby="tour-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Feature tour</p>
+          <h2 id="tour-title">A guided look at every feature</h2>
+          <p class="section__lead">Scroll through the sidebar, flows, history and editing tools. The screenshot follows along.</p>
+        </div>
+        <div class="tour" data-tour>
+          <div class="tour__steps">
+            {tour.map((g) => (
+              <div class="tour__group">
+                <h3 class="tour__group-title">{g.group}</h3>
+                <ol>
+                  {g.items.map((item) => (
+                    <li class="tour__step" data-shot={item.shot}>
+                      <h4>{item.title}</h4>
+                      <p>{item.text}</p>
+                      <button class="frame tour__inline" type="button" data-open-shot={item.shot} aria-label={`Enlarge screenshot: ${shots[item.shot]}`}>
+                        <Shot id={item.shot} />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+          <div class="tour__stage" aria-hidden="true">
+            <div class="tour__sticky">
+              <div class="window tour__window">
+                <span class="window__bar"><i></i><i></i><i></i></span>
+                <div class="tour__stack">
+                  {tourItems.map((item, i) => (
+                    <Shot id={item.shot} class={`tour__shot ${i === 0 ? 'is-active' : ''}`} alt="" />
+                  ))}
+                </div>
+              </div>
+              <ol class="tour__dots">
+                {tourItems.map((item, i) => <li class={i === 0 ? 'is-active' : ''} data-dot={item.shot}></li>)}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="reference" aria-labelledby="reference-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Reference</p>
+          <h2 id="reference-title">Shortcuts, syntax and configuration</h2>
+        </div>
+
+        <div class="ref-grid">
+          <article class="panel reveal">
+            <h3>Keyboard shortcuts</h3>
+            <table class="table">
+              <thead><tr><th scope="col">Keys</th><th scope="col">Action</th></tr></thead>
+              <tbody>
+                {shortcuts.map((s) => (
+                  <tr>
+                    <td>{s.keys.map((k, i) => <>{i > 0 && <span class="sep">/</span>}<kbd>{k}</kbd></>)}</td>
+                    <td>{s.action}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </article>
+
+          <article class="panel reveal">
+            <h3>Typed variables</h3>
+            <p class="muted">Values are shell-quoted and remembered per command. Flows use defaults or the first choice.</p>
+            <table class="table">
+              <thead><tr><th scope="col">Syntax</th><th scope="col">Input</th></tr></thead>
+              <tbody>{variables.map((v) => <tr><td><code>{v.syntax}</code></td><td>{v.input}</td></tr>)}</tbody>
+            </table>
+            <h3 class="mt">Flow steps</h3>
+            <table class="table">
+              <thead><tr><th scope="col">Step</th><th scope="col">Effect</th></tr></thead>
+              <tbody>{flowSteps.map((v) => <tr><td><code>{v.syntax}</code></td><td>{v.input}</td></tr>)}</tbody>
+            </table>
+          </article>
+
+          <article class="panel panel--wide reveal">
+            <h3>Configuration as code</h3>
+            <p class="muted">Commit the <code>.terminal</code> folder so the team shares one toolbox. JSON schemas provide validation and autocomplete. Personal items live in <code>~/.terminal</code>.</p>
+            <div class="code-grid">
+              {configFiles.map((f) => <CopyBlock code={f.code} label={f.file} lang="json" />)}
+              <CopyBlock code={fileTree} label="Folder layout" />
+            </div>
+          </article>
+
+          <article class="panel panel--wide reveal">
+            <h3>Settings</h3>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="Settings table">
+              <table class="table">
+                <thead><tr><th scope="col">Setting</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
+                <tbody>{settings.map((s) => <tr><td><code>{s.key}</code></td><td><code>{s.def}</code></td><td>{s.text}</td></tr>)}</tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel reveal">
+            <h3><Icon name="chat" size={20} /> Copilot Chat</h3>
+            <p class="muted">Ask the <code>@terminalflow</code> participant in Copilot Chat.</p>
+            {chat.map((c) => <CopyBlock code={c.cmd} label={c.text} />)}
+          </article>
+
+          <article class="panel reveal">
+            <h3>Integrations</h3>
+            <dl class="integrations">
+              {integrations.map((i) => <div><dt>{i.title}</dt><dd>{i.text}</dd></div>)}
+            </dl>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Gallery</p>
+          <h2 id="gallery-title">Every screen, in your theme</h2>
+          <p class="section__lead">Switch the site theme to see the light or dark VS Code version. Select an image to enlarge it; use the arrow keys to browse.</p>
+        </div>
+        <ul class="gallery">
+          {gallery.map((id) => (
+            <li class="reveal">
+              <button class="gallery__item glow" type="button" data-open-shot={id} aria-label={`Enlarge screenshot: ${shots[id]}`} style={galleryFocus[id] ? `--focus: ${galleryFocus[id]}` : undefined}>
+                <Shot id={id} />
+                <span class="gallery__caption">{shots[id]}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="install" aria-labelledby="install-title">
+      <div class="container">
+        <div class="section__head reveal">
+          <p class="eyebrow">Install</p>
+          <h2 id="install-title">{install.title}</h2>
+        </div>
+        <ol class="steps">
+          {install.steps.map((s, i) => (
+            <li class="step reveal">
+              <span class="step__num" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                {s.code && <CopyBlock code={s.code} label="Or from a terminal" lang="sh" />}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="cta reveal">
+          <div class="cta__glow" aria-hidden="true"></div>
+          <h2>{finalCta.title}</h2>
+          <p>{finalCta.text}</p>
+          <div class="hero__ctas">
+            <a class="btn btn--primary" href={site.links.marketplace}><Icon name="download" size={18} />Install from Marketplace</a>
+            <a class="btn btn--ghost" href={site.links.repo}><Icon name="github" size={18} />Star on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="brand">
+        <img src={`${base}/icon.webp`} alt="" width="28" height="28" loading="lazy" />
+        <span>{site.name}</span>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer__links">
+          <li><a href={site.links.repo}>Repository</a></li>
+          <li><a href={site.links.releases}>Releases</a></li>
+          <li><a href={site.links.changelog}>Changelog</a></li>
+          <li><a href={site.links.issues}>Issues</a></li>
+          <li><a href={site.links.marketplace}>Marketplace</a></li>
+          <li><a href={site.links.license}>{site.license} license</a></li>
+        </ul>
+      </nav>
+      <p class="footer__note">© {site.author}. Screenshots use placeholder data.</p>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" data-lightbox aria-label="Screenshot viewer" data-shots={galleryData} data-base={base}>
+    <div class="lightbox__inner">
+      <figure class="lightbox__figure">
+        <img class="lightbox__img" alt="" width="1280" height="800" />
+        <figcaption class="lightbox__caption"><span data-lb-caption></span> <span class="lightbox__count" data-lb-count></span></figcaption>
+      </figure>
+      <button class="icon-btn lightbox__btn lightbox__prev" type="button" data-lb-prev aria-label="Previous screenshot"><Icon name="left" /></button>
+      <button class="icon-btn lightbox__btn lightbox__next" type="button" data-lb-next aria-label="Next screenshot"><Icon name="right" /></button>
+      <button class="icon-btn lightbox__btn lightbox__close" type="button" data-lb-close aria-label="Close viewer"><Icon name="close" /></button>
+    </div>
+  </dialog>
+</Base>

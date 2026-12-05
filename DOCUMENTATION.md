@@ -180,3 +180,12 @@ TerminalFlow allows you to export and import your Commands and Flows to share th
 - Click the Import icon in the header of the Command or Flow list.
 - Select a valid JSON file previously exported from TerminalFlow.
 - Imported items will overwrite existing items with the same ID, effectively updating them. New items will be added.
+
+## Documentation Website
+
+The public site (https://pulimet.github.io/TerminalFlow/) is an Astro static site in `website/`.
+
+- `npm run dev` in `website/` starts a live preview; `npm run build` writes `website/dist`.
+- All copy lives in `website/src/data/content.ts`; styles in `src/styles/global.css`; client behavior in `src/scripts/main.ts`.
+- `npm run screenshots` in `website/` compiles the extension and regenerates every screenshot in dark and light themes using the installed VS Code (`website/scripts/screenshots.mjs`). Set `SHOTS`, `THEMES` or `VSCODE_PATH` to narrow or redirect it.
+- `.github/workflows/pages.yml` builds and deploys the site on pushes to `main` that change `website/**`.
