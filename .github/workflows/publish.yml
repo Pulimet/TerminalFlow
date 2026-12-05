@@ -24,4 +24,4 @@ jobs:
       - name: Publish to Visual Studio Marketplace
         run: npx @vscode/vsce publish --no-dependencies
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          VSCE_PAT: ${{ secrets.PAT }}
