@@ -353,7 +353,7 @@ test('searchAndRun reports empty state, and dispatches commands and flows', asyn
     mock.quickPickResult = undefined;
     await searchAndRun(dm, fakeRunner, fakeFlows);
     assert.equal(mock.quickPickItems.length, 2);
-    assert.match((mock.quickPickItems[0] as { description: string }).description, /Command \(Cat\)/);
+    assert.match((mock.quickPickItems[0] as { description: string }).description, /^Cat/);
     assert.equal((mock.quickPickItems[1] as { description: string }).description, 'Flow');
     assert.deepEqual(calls, []);
 

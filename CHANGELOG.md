@@ -2,7 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.1.0]
+
+### Added
+- **Redesigned sidebar**: codicons, theme-aware components, a History tab, keyboard navigation, drag and drop reordering, inline category rename, skeleton loading, empty states and a responsive narrow layout.
+- **Run status and history**: live status per row, step timeline and progress for flows, stop running items, last 50 runs with duration and exit code, Run Last Again.
+- **Detected project commands**: package.json scripts, Makefile, justfile, Gradle, Docker Compose and `.vscode/tasks.json`, shown read-only and savable to the workspace.
+- **Typed variables**: `${name:text:default}`, `${name:choice:a|b}`, `${name:branch}`, `${name:file}` with remembered values.
+- **Command options**: working directory, environment variables, tags, pin and "dangerous" confirmation.
+- **Flow options**: continue after a failed step, retries, confirm steps, and Export Flow As shell script, Markdown runbook or GitHub Actions workflow.
+- **Integrations**: status bar item, completion notifications, `@terminalflow` Copilot Chat participant, Save Last Terminal Command, view title and context menus, JSON schemas for `.terminal` files.
+- **Settings**: `terminalFlow.detectCommands`, `terminalFlow.notifyOnCompletion`, `terminalFlow.statusBar.enabled`.
+
+### Fixed
+- Reordering items no longer drops items that belong to the other scope.
+- A flow that stops on a failed step now shows a warning.
 
 ### Security and reliability
 - Workspace commands now need a trusted workspace and a one-time approval; the extension host builds the final command (variable values are shell-quoted, never taken from the webview).
@@ -10,13 +24,13 @@ All notable changes to this project will be documented in this file.
 - Flows stop at the first failing step when shell integration is available; shell-aware chaining for PowerShell.
 - New setting `terminalFlow.newTerminalDelay`, keybinding `Cmd/Ctrl+Alt+R` (Search and Run), `/` focuses search, filter and expanded state persist across view reloads.
 
-### Added
+### Also added
 - **Lock/Unlock editing**: The UI is locked by default. Unlock from the header to add, edit, delete, duplicate, transfer, reorder, import/export and rename. Run and Copy always stay available.
 - **Custom command step in flows**: Add an inline shell command to a flow without creating a library command.
 - **Category rename**: Rename categories inline (unlocked mode). Renaming to an existing category merges them.
 
 ### Changed
-- **Redesigned buttons**: New SVG icon buttons with consistent hover, focus, Run and Delete styling.
+- **Buttons**: replaced by codicon icon buttons with consistent hover, focus, Run and Delete styling.
 - **Variable fallback**: Variables left blank (e.g. `$HOME`) are no longer replaced with an empty string; the shell resolves them from the system environment.
 
 ## [0.0.14] - 2026-03-15

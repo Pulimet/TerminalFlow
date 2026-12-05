@@ -2,7 +2,11 @@ import * as vscode from 'vscode';
 import { DataManager } from '../services/DataManager';
 import { TrustService } from '../services/TrustService';
 import { ViewState } from './ViewState';
-import { Command, Flow, WebviewMessage, WebviewMessageType } from '../shared/types';
+import { RunTracker } from '../services/RunTracker';
+import { DetectionService } from '../services/DetectionService';
+import { Command, Flow, HostMessage, WebviewMessage, WebviewMessageType } from '../shared/types';
+import { pickValue } from '../utils/variablePrompt';
+import { CONFIRM_PREFIX } from '../services/FlowRunner';
 import { parseCommandsImport, parseFlowsImport, parseWebviewMessage } from '../shared/validate';
 import { looksLikeSecret } from '../utils/shell';
 import { log } from '../utils/logger';
@@ -12,6 +16,39 @@ export interface HandlerDeps {
     trust: TrustService;
     state: ViewState;
     refresh: () => void;
+    tracker?: RunTracker;
+    detection?: DetectionService;
+    rootPath?: string;
+    post?: (msg: HostMessage) => void;
+}
+
+const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+
+/** Asks the user for a flow step and returns its sequence id. */
+export async function pickFlowStep(commands: Command[]): Promise<string | undefined> {
+    type Item = vscode.QuickPickItem & { step?: string; special?: 'cmd' | 'sleep' | 'echo' | 'confirm' };
+    const items: Item[] = [
+        { label: 'Special steps', kind: vscode.QuickPickItemKind.Separator },
+        { label: '$(terminal) Custom shell command', special: 'cmd' },
+        { label: '$(watch) Sleep', special: 'sleep' },
+        { label: '$(comment) Echo message', special: 'echo' },
+        { label: '$(question) Confirm before continuing', special: 'confirm' },
+        { label: 'Commands', kind: vscode.QuickPickItemKind.Separator },
+        ...commands.map(c => ({ label: `$(play) ${c.title}`, description: c.category, detail: c.command, step: c.id }))
+    ];
+    const picked = await vscode.window.showQuickPick(items, { placeHolder: 'Add a step to the flow', matchOnDetail: true, matchOnDescription: true });
+    if (!picked) return undefined;
+    if (picked.step) return picked.step;
+    switch (picked.special) {
+        case 'cmd': { const v = await vscode.window.showInputBox({ prompt: 'Shell command' }); return v?.trim() ? `__cmd:${v.trim()}` : undefined; }
+        case 'sleep': {
+            const v = await vscode.window.showInputBox({ prompt: 'Sleep duration in milliseconds', value: '1000', validateInput: x => /^\d+$/.test(x) && +x > 0 ? undefined : 'Enter a positive number' });
+            return v ? `__sleep:${v}` : undefined;
+        }
+        case 'echo': { const v = await vscode.window.showInputBox({ prompt: 'Message to print' }); return v ? `__echo:${v}` : undefined; }
+        case 'confirm': { const v = await vscode.window.showInputBox({ prompt: 'Confirmation question', value: 'Continue?' }); return v !== undefined ? `${CONFIRM_PREFIX}${v}` : undefined; }
+    }
+    return undefined;
 }
 
 type Handlers = { [K in WebviewMessageType]: (msg: Extract<WebviewMessage, { type: K }>) => Promise<void> | void };
@@ -47,7 +84,7 @@ async function saveExport(data: unknown, saveLabel: string) {
     vscode.window.setStatusBarMessage('Terminal Flow: exported successfully.', 3000);
 }
 
-export function createHandlers({ dataManager, trust, state, refresh }: HandlerDeps): Handlers {
+export function createHandlers({ dataManager, trust, state, refresh, tracker, detection, rootPath = '', post = () => undefined }: HandlerDeps): Handlers {
     const { commandService, flowService } = dataManager;
     const inScope = <T extends { source?: string }>(items: T[], ids?: string[]) =>
         ids ? items.filter(i => ids.includes((i as unknown as { id: string }).id)) : items.filter(i => (i.source || 'workspace') === state.scope);
@@ -98,6 +135,22 @@ export function createHandlers({ dataManager, trust, state, refresh }: HandlerDe
         saveScope: async m => { await state.setScope(m.scope); refresh(); },
         saveTab: async m => { await state.setTab(m.tab); refresh(); },
         refresh: () => refresh(),
+        setLocked: m => { vscode.commands.executeCommand('setContext', 'terminalFlow.locked', m.locked); },
+        togglePin: async m => { await state.togglePin(m.key); refresh(); },
+        cancelRun: m => { tracker?.cancel(m.key); },
+        clearHistory: async () => { await tracker?.clearHistory(); },
+        pickVariable: async m => post({ type: 'pickResult', requestId: m.requestId, value: await pickValue(m.kind, m.name, rootPath) }),
+        pickFlowStep: async m => post({ type: 'pickResult', requestId: m.requestId, value: await pickFlowStep(await commandService.getCommands()) }),
+        exportFlowAs: m => { vscode.commands.executeCommand('terminal-flow.exportFlowAs', m.id); },
+        refreshDetected: async () => { await detection?.refresh(); },
+        saveDetected: async m => {
+            const found = detection?.find(m.id);
+            if (!found) { vscode.window.showErrorMessage('Detected command not found.'); return; }
+            const command: Command = { id: newId(), title: found.title, description: found.description, category: found.category, command: found.command, source: 'workspace' };
+            await trust.approve([{ key: `cmd:${command.id}`, label: command.title, text: command.command }]);
+            await commandService.saveCommand(command);
+            vscode.window.setStatusBarMessage(`Terminal Flow: saved "${command.title}" to workspace commands.`, 3000);
+        },
         exportCommands: async m => saveExport(inScope(await commandService.getCommands(), m.ids), 'Export Commands'),
         exportFlows: async m => {
             const flows = inScope(await flowService.getFlows(), m.ids);

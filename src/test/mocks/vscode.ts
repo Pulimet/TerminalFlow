@@ -91,7 +91,20 @@ export const window: Record<string, any> = {
     createOutputChannel: () => channel,
     createTerminal: (name: string) => { const t = new FakeTerminal(name); mock.terminals.push(t); return t; },
     onDidCloseTerminal: closeEmitter.event,
-    registerWebviewViewProvider: () => ({ dispose() { } })
+    registerWebviewViewProvider: () => ({ dispose() { } }),
+    createStatusBarItem: () => ({ text: '', tooltip: '', command: undefined, backgroundColor: undefined, show() { }, hide() { }, dispose() { } }),
+    terminals: [] as FakeTerminal[],
+    activeTerminal: undefined
+};
+
+export const StatusBarAlignment = { Left: 1, Right: 2 };
+export const QuickPickItemKind = { Separator: -1, Default: 0 };
+export class ThemeColor { constructor(public id: string) { } }
+export class ThemeIcon { constructor(public id: string) { } }
+export const tasks = {
+    fetchTasks: () => Promise.resolve([]),
+    executeTask: () => Promise.resolve({}),
+    onDidEndTaskProcess: new EventEmitter<unknown>().event
 };
 
 export const env = {
@@ -102,6 +115,8 @@ export const env = {
 export const workspace = {
     isTrusted: true,
     workspaceFolders: undefined as undefined | { uri: { fsPath: string } }[],
+    onDidChangeConfiguration: new EventEmitter<{ affectsConfiguration(s: string): boolean }>().event,
+    findFiles: () => Promise.resolve([]),
     getConfiguration: () => ({
         get: <T>(key: string, def: T): T => (key in mock.config ? mock.config[key] as T : def)
     }),

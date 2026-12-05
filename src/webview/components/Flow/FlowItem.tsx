@@ -1,83 +1,91 @@
 import React, { useState } from 'react';
-import { Flow, Command } from '../../types';
-import { FlowStep } from './FlowStep';
-import { PlayIcon, EditIcon, CopyIcon, DuplicateIcon, TrashIcon, TransferIcon, ExportIcon, UpIcon, DownIcon } from '../Icons';
+import { Command, Flow } from '../../types';
+import type { RunRecord } from '../../../shared/types';
+import { Icon, IconButton, StatusIcon, Tag, vscodeContext } from '../ui';
+import type { RowProps } from '../ItemList';
+import { describeStep } from './steps';
 
 interface FlowItemProps {
-    flow: Flow; commands: Command[]; isFirst: boolean; isLast: boolean;
-    onRun: (id: string, fromIndex?: number) => void;
-    onEdit: (flow: Flow) => void; onDelete: (id: string) => void;
-    onMove: (id: string) => void; onRunCommand: (id: string) => void;
-    onMoveUp: (id: string) => void; onMoveDown: (id: string) => void;
-    onExport?: (id: string) => void; onDuplicate: (item: Flow) => void;
-    onCopy: (text: string) => void;
+    flow: Flow;
+    commands: Command[];
     locked: boolean;
+    pinned: boolean;
+    run?: RunRecord;
+    rowProps?: Partial<RowProps>;
+    onRun: (fromIndex?: number) => void;
+    onStop: () => void;
+    onTogglePin: () => void;
+    onTag: (tag: string) => void;
+    onExportAs: () => void;
+    onEdit: () => void;
+    onDelete: () => void;
+    onDuplicate: () => void;
+    onMove: () => void;
+    onExport: () => void;
+    moveLabel: string;
 }
 
-const getFlowScript = (flow: Flow, commands: Command[]) => flow.sequence.map(cmdId => {
-    if (cmdId.startsWith('__sleep:')) {
-        const ms = parseInt(cmdId.replace('__sleep:', ''), 10);
-        return !isNaN(ms) && ms > 0 ? `echo "Sleeping ${ms}ms..." && sleep ${ms / 1000}` : '';
-    }
-    if (cmdId.startsWith('__echo:')) return `echo "${cmdId.replace('__echo:', '')}"`;
-    if (cmdId.startsWith('__cmd:')) return cmdId.replace('__cmd:', '').trim();
-    return commands.find(c => c.id === cmdId)?.command || '';
-}).filter(Boolean).join(' && ');
-
-export const FlowItem: React.FC<FlowItemProps> = (props) => {
-    const { flow, commands, isFirst, isLast, onRun, onEdit, onDelete, onMove, onRunCommand, onMoveUp, onMoveDown, onExport, onDuplicate, onCopy, locked } = props;
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    const handleCopyFlow = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        const script = getFlowScript(flow, commands);
-        if (script) onCopy(script);
-    };
+/** A flow row with an expandable step timeline showing live per-step status. */
+export const FlowItem: React.FC<FlowItemProps> = ({ flow, commands, locked, pinned, run, rowProps = {}, onRun, onStop, onTogglePin, onTag, onExportAs, onEdit, onDelete, onDuplicate, onMove, onExport, moveLabel }) => {
+    const [open, setOpen] = useState(false);
+    const running = run?.status === 'running';
+    const expanded = open || running;
+    const steps = flow.sequence.map(id => describeStep(id, commands));
+    const missing = steps.filter(s => s.missing).length;
+    const done = run?.steps?.filter(s => s && s !== 'running').length ?? 0;
 
     return (
-        <div className="flow-item-wrapper">
-            <div className="flow-item">
-                {!locked && (
-                    <div className="move-left">
-                        <div className="move-buttons">
-                            <button className="tf-btn tf-btn-sm" title="Move up" disabled={isFirst} onClick={() => onMoveUp(flow.id)}><UpIcon size={12} /></button>
-                            <button className="tf-btn tf-btn-sm" title="Move down" disabled={isLast} onClick={() => onMoveDown(flow.id)}><DownIcon size={12} /></button>
-                        </div>
+        <div role="listitem" {...rowProps} className={`tf-row tf-row--flow ${rowProps.className ?? ''} ${running ? 'is-running' : ''}`}
+            onDoubleClick={() => !locked && onEdit()}
+            data-vscode-context={vscodeContext({ webviewSection: 'item', webviewItem: pinned ? 'flowPinned' : 'flow', itemId: flow.id })}>
+            <div className="tf-row__main">
+                <StatusIcon status={run?.status} exitCode={run?.exitCode} />
+                <div className="tf-row__body">
+                    <div className="tf-row__title">
+                        <span className="tf-row__name">{flow.title}</span>
+                        {pinned && <Icon name="pinned" className="tf-row__badge" title="Pinned" />}
+                        {flow.continueOnError && <Icon name="debug-continue" className="tf-row__badge" title="Continues after failed steps" />}
+                        {!!flow.retries && <span className="tf-row__meta" title={`Retries failed steps ${flow.retries} times`}><Icon name="refresh" />{flow.retries}</span>}
+                        {missing > 0 && <Icon name="warning" className="tf-row__badge tf-row__badge--warn" title={`${missing} missing command${missing > 1 ? 's' : ''}`} />}
                     </div>
-                )}
-                <div className="flow-info">
-                    <div className="flow-header"><span className="flow-title">{flow.title}</span></div>
-                    <div className="flow-description">{flow.description}</div>
+                    <button type="button" className="tf-row__steps-toggle" aria-expanded={expanded} onClick={e => { e.stopPropagation(); setOpen(!open); }}>
+                        <Icon name={expanded ? 'chevron-down' : 'chevron-right'} />
+                        {running ? `Step ${Math.min(done + 1, steps.length)} of ${steps.length}` : `${steps.length} step${steps.length === 1 ? '' : 's'}`}
+                        {running && <span className="tf-progress" aria-hidden><span style={{ width: `${(done / Math.max(steps.length, 1)) * 100}%` }} /></span>}
+                    </button>
+                    {flow.description && <div className="tf-row__desc">{flow.description}</div>}
+                    {!!flow.tags?.length && <div className="tf-row__tags">{flow.tags.map(t => <Tag key={t} onClick={() => onTag(t)}>#{t}</Tag>)}</div>}
                 </div>
-                <div className="flow-right">
-                    <div className="flow-actions">
-                        <button className="tf-btn tf-btn-run" title="Run" onClick={() => onRun(flow.id)}><PlayIcon /></button>
-                        <button className="tf-btn" title="Copy Flow Script" onClick={handleCopyFlow}><CopyIcon /></button>
-                        {!locked && (
-                            <>
-                                <button className="tf-btn" title="Edit" onClick={() => onEdit(flow)}><EditIcon /></button>
-                                <button className="tf-btn" title="Duplicate" onClick={() => onDuplicate(flow)}><DuplicateIcon /></button>
-                                <button className="tf-btn" title="Transfer to other scope" onClick={() => onMove(flow.id)}><TransferIcon /></button>
-                                {onExport && <button className="tf-btn" title="Export" onClick={() => onExport(flow.id)}><ExportIcon /></button>}
-                                <button className="tf-btn tf-btn-danger" title="Delete" onClick={() => onDelete(flow.id)}><TrashIcon /></button>
-                            </>
-                        )}
-                    </div>
-                    <span className="flow-badge">{flow.sequence.length} steps</span>
+                <div className="tf-row__actions">
+                    {running ? <IconButton icon="debug-stop" label="Stop" variant="danger" onClick={onStop} />
+                        : <IconButton icon="play" label="Run flow (Enter)" variant="run" onClick={() => onRun()} />}
+                    <IconButton icon={pinned ? 'pinned' : 'pin'} label={pinned ? 'Unpin' : 'Pin to top'} onClick={onTogglePin} className="tf-hover-only" />
+                    <IconButton icon="export" label="Export as script, Markdown or GitHub Actions" onClick={onExportAs} className="tf-hover-only" />
+                    {!locked && <>
+                        <IconButton icon="edit" label="Edit (F2)" onClick={onEdit} className="tf-hover-only" />
+                        <IconButton icon="files" label="Duplicate" onClick={onDuplicate} className="tf-hover-only" />
+                        <IconButton icon="arrow-swap" label={moveLabel} onClick={onMove} className="tf-hover-only" />
+                        <IconButton icon="cloud-upload" label="Export" onClick={onExport} className="tf-hover-only" />
+                        <IconButton icon="trash" label="Delete" variant="danger" onClick={onDelete} className="tf-hover-only" />
+                    </>}
                 </div>
             </div>
-            <div className="flow-item-footer">
-                <span className={`flow-detail-toggle ${isExpanded ? 'expanded' : ''}`} onClick={() => setIsExpanded(!isExpanded)}>
-                    {isExpanded ? '▾ Hide steps' : '▸ Show steps'}
-                </span>
-            </div>
-            {isExpanded && flow.sequence.length > 0 && (
-                <div className="flow-steps">
-                    {flow.sequence.map((cmdId, index) => (
-                        <FlowStep key={`${flow.id}-${index}`} cmdId={cmdId} index={index} command={commands.find(c => c.id === cmdId)}
-                            onRunCommand={onRunCommand} onRunFlowFromHere={(idx) => onRun(flow.id, idx)} onCopy={onCopy} />
-                    ))}
-                </div>
+            {expanded && (
+                <ol className="tf-timeline" onClick={e => e.stopPropagation()}>
+                    {steps.map((s, i) => {
+                        const status = run?.steps?.[i];
+                        return (
+                            <li key={i} className={`tf-timeline__step ${status ? `is-${status}` : ''} ${s.missing ? 'is-missing' : ''}`}>
+                                <span className="tf-timeline__dot">{status ? <StatusIcon status={status} /> : <Icon name={s.icon} />}</span>
+                                <span className="tf-timeline__text">
+                                    <span className="tf-timeline__label">{s.label}</span>
+                                    {s.detail && <code className="tf-timeline__detail">{s.detail}</code>}
+                                </span>
+                                {!running && i > 0 && <IconButton icon="debug-start" label="Run from here" className="tf-timeline__run" onClick={() => onRun(i)} />}
+                            </li>
+                        );
+                    })}
+                </ol>
             )}
         </div>
     );

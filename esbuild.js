@@ -53,6 +53,8 @@ async function main() {
         sourcesContent: false,
         platform: 'browser',
         outfile: 'dist/webview.js',
+        loader: { '.ttf': 'file' },
+        assetNames: '[name]',
         logLevel: 'silent',
         plugins: [
             esbuildProblemMatcherPlugin,

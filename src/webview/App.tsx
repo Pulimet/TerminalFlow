@@ -1,73 +1,93 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { usePersistedState } from './hooks/usePersistedState';
 import { useExtensionData } from './hooks/useExtensionData';
-import { Command, Flow } from './types';
+import { Command, Flow, Tab } from './types';
+import type { HostAction } from '../shared/types';
 import { Header } from './components/Layout/Header';
-import { CommandView } from './components/Command/CommandView';
+import { CommandView, type ListHandle } from './components/Command/CommandView';
 import { FlowView } from './components/Flow/FlowView';
+import { HistoryView } from './components/History/HistoryView';
+import { Skeleton } from './components/ui';
 
-/**
- * The main application component for the Terminal Flow webview.
- * @returns The rendered App component.
- */
+/** Root component of the Terminal Flow webview. */
 const App = () => {
-    const { commands, flows, commandCategoryOrder, flowCategoryOrder, scope, setScope, tab, setTab, sendMessage, loaded } = useExtensionData();
     const [locked, setLocked] = usePersistedState<boolean>('tf-locked', true);
     const [view, setView] = useState<'list' | 'form'>('list');
     const [editingItem, setEditingItem] = useState<Command | Flow | undefined>(undefined);
+    const listRef = useRef<ListHandle>(null);
 
-    const toggleLock = () => {
-        const next = !locked;
+    const onHostAction = (a: HostAction) => {
+        switch (a.action) {
+            case 'add':
+                if (locked) return;
+                if (tab === 'history') changeTab('commands');
+                setEditingItem(undefined); setView('form');
+                break;
+            case 'edit': {
+                const item = a.kind === 'flow' ? data.flows.find(f => f.id === a.id) : data.commands.find(c => c.id === a.id);
+                if (!item) return;
+                applyLock(false);
+                changeTab(a.kind === 'flow' ? 'flows' : 'commands');
+                if (item.source && item.source !== data.scope) data.setScope(item.source);
+                setEditingItem(item); setView('form');
+                break;
+            }
+            case 'toggleLock': applyLock(!locked); break;
+            case 'import': if (!locked) data.sendMessage(tab === 'flows' ? 'importFlows' : 'importCommands'); break;
+            case 'export': data.sendMessage(tab === 'flows' ? 'exportFlows' : 'exportCommands', {}); break;
+            case 'collapseAll': listRef.current?.collapseAll(); break;
+            case 'focusSearch':
+                if (tab === 'history') changeTab('commands');
+                setView('list');
+                requestAnimationFrame(() => listRef.current?.focusSearch());
+                break;
+        }
+    };
+
+    const data = useExtensionData(onHostAction);
+    const { tab, sendMessage } = data;
+
+    const applyLock = (next: boolean) => {
         setLocked(next);
         if (next) { setView('list'); setEditingItem(undefined); }
     };
+    const changeTab = (t: Tab) => { data.setTab(t); setView('list'); setEditingItem(undefined); };
 
-    const handleAdd = () => {
-        setEditingItem(undefined);
-        setView('form');
-    };
+    useEffect(() => { sendMessage('setLocked', { locked }); }, [locked, sendMessage]);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            const el = e.target as HTMLElement;
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) && view === 'list' && tab !== 'history') {
+                e.preventDefault(); listRef.current?.focusSearch();
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [view, tab]);
+
+    const scoped = <T extends { source?: string }>(items: T[]) => items.filter(i => (i.source || 'workspace') === data.scope).length;
+    const runningCount = Object.values(data.runs).filter(r => r.status === 'running').length;
+    const common = { pinned: data.pinned, runs: data.runs, history: data.history, scope: data.scope, view, setView, sendMessage, locked, onUnlock: () => applyLock(false) };
 
     return (
-        <div className="app-container">
-            <Header
-                tab={tab}
-                setTab={(newTab) => { setTab(newTab); setView('list'); }}
-                scope={scope}
-                setScope={setScope}
-                showAddButton={view === 'list' && !locked}
-                locked={locked}
-                onToggleLock={toggleLock}
-                onAdd={handleAdd}
-            />
-            <div className="content" aria-busy={!loaded}>
-                {!loaded && <div className="empty-state">Loading...</div>}
-                {tab === 'commands' ? (
-                    <CommandView
-                        commands={commands}
-                        scope={scope}
-                        categoryOrder={commandCategoryOrder}
-                        view={view}
-                        setView={setView}
-                        editingItem={editingItem as Command}
-                        setEditingItem={setEditingItem}
-                        sendMessage={sendMessage}
-                        locked={locked}
-                    />
+        <div className="tf-app">
+            {view === 'list' && (
+                <Header tab={tab} setTab={changeTab} scope={data.scope} setScope={data.setScope} locked={locked} onToggleLock={() => applyLock(!locked)}
+                    runningCount={runningCount}
+                    counts={{ commands: scoped(data.commands), flows: scoped(data.flows), history: runningCount }} />
+            )}
+            <main className="tf-content" aria-busy={!data.loaded}>
+                {!data.loaded ? <Skeleton /> : tab === 'history' ? (
+                    <HistoryView runs={data.runs} history={data.history} sendMessage={sendMessage} />
+                ) : tab === 'flows' ? (
+                    <FlowView ref={listRef} {...common} flows={data.flows} commands={data.commands} detected={data.detected}
+                        categoryOrder={data.flowCategoryOrder} editingItem={editingItem as Flow} setEditingItem={setEditingItem} />
                 ) : (
-                    <FlowView
-                        flows={flows}
-                        commands={commands}
-                        scope={scope}
-                        categoryOrder={flowCategoryOrder}
-                        view={view}
-                        setView={setView}
-                        editingItem={editingItem as Flow}
-                        setEditingItem={setEditingItem}
-                        sendMessage={sendMessage}
-                        locked={locked}
-                    />
+                    <CommandView ref={listRef} {...common} commands={data.commands} detected={data.detected}
+                        categoryOrder={data.commandCategoryOrder} editingItem={editingItem as Command} setEditingItem={setEditingItem} />
                 )}
-            </div>
+            </main>
         </div>
     );
 };

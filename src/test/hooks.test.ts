@@ -214,3 +214,15 @@ test('useFlowActions sends the right messages', () => {
     assert.deepEqual(rest[4], { type: 'exportFlows', ids: undefined });
     assert.deepEqual(rest[5], { type: 'importFlows' });
 });
+
+test('useListLogic.moveItemTo moves before a target, adopting its category, or to the end of a category', () => {
+    resetWebview();
+    const items = [cmd('a', 'X'), cmd('b', 'X'), cmd('c', 'Y')];
+    const { h, reorderItems } = listLogic(items, []);
+    act(() => h.result.current.moveItemTo('c', 'a'));
+    assert.deepEqual(reorderItems[0].map(i => `${i.id}${i.category}`), ['cX', 'aX', 'bX']);
+    act(() => h.result.current.moveItemTo('a', undefined, 'Y'));
+    assert.deepEqual(reorderItems[1].map(i => `${i.id}${i.category}`), ['bX', 'cY', 'aY']);
+    act(() => h.result.current.moveItemTo('a', 'a'));
+    assert.equal(reorderItems.length, 2);
+});

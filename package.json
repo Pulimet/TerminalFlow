@@ -6,8 +6,8 @@
         "type": "git",
         "url": "https://github.com/Pulimet/TerminalFlow"
     },
-    "description": "Manage and execute shell commands and flows from a local .terminal folder",
-    "version": "0.0.14",
+    "description": "Save, organize and run shell commands and multi-step flows from a .terminal folder, with run status, history and auto-detected project scripts",
+    "version": "0.1.0",
     "icon": "icon.png",
     "license": "MIT",
     "engines": {
@@ -56,34 +56,292 @@
         "commands": [
             {
                 "command": "terminal-flow.searchAndRun",
-                "title": "Terminal Flow: Search and Run",
-                "icon": "$(search)"
+                "title": "Search and Run",
+                "icon": "$(search)",
+                "category": "Terminal Flow"
             },
             {
                 "command": "terminal-flow.runCommand",
-                "title": "Terminal Flow: Run Command"
+                "title": "Run Command",
+                "category": "Terminal Flow"
             },
             {
                 "command": "terminal-flow.runFlow",
-                "title": "Terminal Flow: Run Flow"
+                "title": "Run Flow",
+                "category": "Terminal Flow"
             },
             {
                 "command": "terminal-flow.openSettings",
                 "title": "Open Settings",
-                "icon": "$(gear)"
+                "icon": "$(gear)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.add",
+                "title": "Add Command or Flow",
+                "icon": "$(add)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.lock",
+                "title": "Lock Editing",
+                "icon": "$(unlock)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.unlock",
+                "title": "Unlock Editing",
+                "icon": "$(lock)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.import",
+                "title": "Import",
+                "icon": "$(cloud-download)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.export",
+                "title": "Export",
+                "icon": "$(cloud-upload)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.collapseAll",
+                "title": "Collapse All",
+                "icon": "$(collapse-all)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.focusSearch",
+                "title": "Focus Search",
+                "icon": "$(search)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.showHistory",
+                "title": "Show Run History",
+                "icon": "$(history)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.refreshDetected",
+                "title": "Refresh Detected Commands",
+                "icon": "$(refresh)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.saveLastTerminalCommand",
+                "title": "Save Last Terminal Command",
+                "icon": "$(save)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.exportFlowAs",
+                "title": "Export Flow As...",
+                "icon": "$(export)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.cancelRun",
+                "title": "Stop Running Command",
+                "icon": "$(debug-stop)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.rerunLast",
+                "title": "Run Last Again",
+                "icon": "$(debug-rerun)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.run",
+                "title": "Run",
+                "icon": "$(play)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.edit",
+                "title": "Edit",
+                "icon": "$(edit)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.pin",
+                "title": "Pin",
+                "icon": "$(pin)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.unpin",
+                "title": "Unpin",
+                "icon": "$(pinned)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.copy",
+                "title": "Copy Command",
+                "icon": "$(copy)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.delete",
+                "title": "Delete",
+                "icon": "$(trash)",
+                "category": "Terminal Flow"
+            },
+            {
+                "command": "terminal-flow.item.saveDetected",
+                "title": "Save to Workspace Commands",
+                "icon": "$(save)",
+                "category": "Terminal Flow"
             }
         ],
         "menus": {
             "view/title": [
                 {
+                    "command": "terminal-flow.add",
+                    "when": "view == terminal-flow-view && !terminalFlow.locked",
+                    "group": "navigation@1"
+                },
+                {
                     "command": "terminal-flow.searchAndRun",
                     "when": "view == terminal-flow-view",
-                    "group": "navigation@1"
+                    "group": "navigation@2"
+                },
+                {
+                    "command": "terminal-flow.lock",
+                    "when": "view == terminal-flow-view && !terminalFlow.locked",
+                    "group": "navigation@3"
+                },
+                {
+                    "command": "terminal-flow.unlock",
+                    "when": "view == terminal-flow-view && terminalFlow.locked",
+                    "group": "navigation@3"
+                },
+                {
+                    "command": "terminal-flow.collapseAll",
+                    "when": "view == terminal-flow-view",
+                    "group": "navigation@4"
+                },
+                {
+                    "command": "terminal-flow.showHistory",
+                    "when": "view == terminal-flow-view",
+                    "group": "1_view@1"
+                },
+                {
+                    "command": "terminal-flow.saveLastTerminalCommand",
+                    "when": "view == terminal-flow-view",
+                    "group": "2_create@1"
+                },
+                {
+                    "command": "terminal-flow.import",
+                    "when": "view == terminal-flow-view",
+                    "group": "3_io@1"
+                },
+                {
+                    "command": "terminal-flow.export",
+                    "when": "view == terminal-flow-view",
+                    "group": "3_io@2"
+                },
+                {
+                    "command": "terminal-flow.exportFlowAs",
+                    "when": "view == terminal-flow-view",
+                    "group": "3_io@3"
+                },
+                {
+                    "command": "terminal-flow.refreshDetected",
+                    "when": "view == terminal-flow-view",
+                    "group": "4_misc@1"
                 },
                 {
                     "command": "terminal-flow.openSettings",
                     "when": "view == terminal-flow-view",
-                    "group": "navigation"
+                    "group": "4_misc@2"
+                }
+            ],
+            "webview/context": [
+                {
+                    "command": "terminal-flow.item.run",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /^(command|flow|detected)/",
+                    "group": "1_run@1"
+                },
+                {
+                    "command": "terminal-flow.item.copy",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /^(command|detected)/",
+                    "group": "2_edit@1"
+                },
+                {
+                    "command": "terminal-flow.item.edit",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /^(command|flow)/ && !terminalFlow.locked",
+                    "group": "2_edit@2"
+                },
+                {
+                    "command": "terminal-flow.item.pin",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /^(command|flow)$/",
+                    "group": "3_pin@1"
+                },
+                {
+                    "command": "terminal-flow.item.unpin",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /Pinned$/",
+                    "group": "3_pin@1"
+                },
+                {
+                    "command": "terminal-flow.exportFlowAs",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /^flow/",
+                    "group": "4_export@1"
+                },
+                {
+                    "command": "terminal-flow.item.saveDetected",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem == detected",
+                    "group": "4_export@1"
+                },
+                {
+                    "command": "terminal-flow.item.delete",
+                    "when": "webviewId == 'terminal-flow-view' && webviewItem =~ /^(command|flow)/ && !terminalFlow.locked",
+                    "group": "9_delete@1"
+                }
+            ],
+            "commandPalette": [
+                {
+                    "command": "terminal-flow.item.run",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.item.edit",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.item.pin",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.item.unpin",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.item.copy",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.item.delete",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.item.saveDetected",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.runCommand",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.runFlow",
+                    "when": "false"
+                },
+                {
+                    "command": "terminal-flow.cancelRun",
+                    "when": "false"
                 }
             ]
         },
@@ -106,9 +364,63 @@
                     "minimum": 0,
                     "maximum": 10000,
                     "description": "Fallback wait in milliseconds for a new terminal to become ready when shell integration is unavailable."
+                },
+                "terminalFlow.detectCommands": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Show read-only commands detected from package.json, Makefile, justfile, Gradle, Docker Compose and .vscode/tasks.json."
+                },
+                "terminalFlow.notifyOnCompletion": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "long",
+                        "always"
+                    ],
+                    "default": "long",
+                    "enumDescriptions": [
+                        "Never notify.",
+                        "Notify when a run takes 10 seconds or more.",
+                        "Notify after every run."
+                    ],
+                    "description": "Show a notification when a command or flow finishes (exit status requires shell integration)."
+                },
+                "terminalFlow.statusBar.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Show the active or last run in the status bar."
                 }
             }
-        }
+        },
+        "jsonValidation": [
+            {
+                "fileMatch": "**/.terminal/commands.json",
+                "url": "./schemas/commands.schema.json"
+            },
+            {
+                "fileMatch": "**/.terminal/flows.json",
+                "url": "./schemas/flows.schema.json"
+            }
+        ],
+        "chatParticipants": [
+            {
+                "id": "terminal-flow.chat",
+                "name": "terminalflow",
+                "fullName": "Terminal Flow",
+                "description": "Find and run your saved commands and flows",
+                "isSticky": false,
+                "commands": [
+                    {
+                        "name": "list",
+                        "description": "List matching commands and flows"
+                    },
+                    {
+                        "name": "run",
+                        "description": "Run the best matching command or flow"
+                    }
+                ]
+            }
+        ]
     },
     "scripts": {
         "vscode:prepublish": "npm run package",
@@ -131,7 +443,19 @@
         "typescript": "^5.1.3"
     },
     "dependencies": {
+        "@vscode/codicons": "0.0.46-24",
         "react": "^18.2.0",
         "react-dom": "^18.2.0"
-    }
+    },
+    "keywords": [
+        "terminal",
+        "commands",
+        "scripts",
+        "runner",
+        "flows",
+        "tasks",
+        "shell",
+        "npm scripts",
+        "makefile"
+    ]
 }

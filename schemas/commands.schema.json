@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Terminal Flow commands",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "command"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique id."
+      },
+      "title": {
+        "type": "string",
+        "description": "Display title."
+      },
+      "description": {
+        "type": "string"
+      },
+      "category": {
+        "type": "string",
+        "description": "Group name in the sidebar."
+      },
+      "runInNewTerminal": {
+        "type": "boolean",
+        "description": "Run in a dedicated new terminal."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Tags; filter with #tag in search."
+      },
+      "command": {
+        "type": "string",
+        "description": "Shell command. Variables: $name, ${name}, ${name:text:default}, ${name:choice:a|b}, ${name:branch}, ${name:file}."
+      },
+      "cwd": {
+        "type": "string",
+        "description": "Working directory, absolute or relative to the workspace folder."
+      },
+      "env": {
+        "type": "object",
+        "description": "Extra environment variables.",
+        "propertyNames": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "dangerous": {
+        "type": "boolean",
+        "description": "Ask for confirmation before running."
+      },
+      "source": {
+        "enum": [
+          "workspace",
+          "user"
+        ]
+      }
+    }
+  }
+}

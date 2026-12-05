@@ -19,48 +19,41 @@ In **TerminalFlow**, the extension activates on startup (`onStartupFinished`), i
 
 | File Path | Description | Type |
 |-----------|-------------|------|
-| **`src/extension.ts`** | **[ENTRY POINT]** The main entry file where the extension is activated and dependencies are initialized. | Backend |
-| `src/providers/TerminalFlowProvider.ts` | Manages the Webview View, handling initialization and message passing between the UI and backend. | Backend |
-| `src/providers/messageHandler.ts` | Handles messages sent from the Webview (save, delete, move, import/export, clipboard, etc.). | Backend |
-| `src/services/CommandRunner.ts` | Handles the execution of individual shell commands in the VS Code integrated terminal. | Backend |
-| `src/services/FlowRunner.ts` | Handles the execution of flows (sequences of commands, sleep, and echo steps). | Backend |
-| `src/services/TerminalService.ts` | Creates, reuses, and disposes the integrated terminals used by the runners. | Backend |
-| `src/services/BaseService.ts` | Generic base class for Command/Flow services (workspace + personal stores, category order, change events). | Backend |
-| `src/services/DataManager.ts` | Central entry point for data management, coordinating `CommandService` and `FlowService`. | Backend |
-| `src/utils/searchAndRun.ts` | VS Code command handler for searching and running existing commands/flows via Quick Pick. | Backend |
-| `src/services/CommandService.ts` | Manages CRUD operations and persistence for Commands (`commands.json`). | Backend |
-| `src/services/FlowService.ts` | Manages CRUD operations and persistence for Flows (`flows.json`). | Backend |
-| `src/utils/Store.ts` | A generic file-based storage utility used by services to read/write JSON files. | Backend |
-| `src/utils/categoryUtils.ts`, `commandUtils.ts`, `common.ts` | Shared helpers for category cleanup, special step resolution (`__sleep`/`__echo`) and title echo, and delays. | Backend |
-| `src/webview/App.tsx` | The main React component for the Webview UI, managing state and routing. | Frontend |
-| `src/webview/index.tsx` | The entry point for the React application, rendering `App` into the DOM. | Frontend |
-| `src/webview/types.ts` | TypeScript interfaces defining the shape of `Command`, `Flow`, and component props. | Shared |
-| `src/webview/vscode.d.ts` | Type definitions for the `acquireVsCodeApi` function available in the Webview environment. | Frontend |
-| `src/webview/hooks/useExtensionData.ts` | A custom React hook that manages communication with the VS Code extension backend. | Frontend |
-| `src/webview/hooks/useCategoryState.ts` | Hook for managing the expanded/collapsed state of categories. | Frontend |
-| `src/webview/hooks/useListLogic.ts` | Shared hook for managing list state, filtering/searching, and reordering of items and categories. | Frontend |
-| `src/webview/hooks/useCommandActions.ts` | Hook encapsulating all command-level actions (save, delete, duplicate, copy, transfer). | Frontend |
-| `src/webview/hooks/useFlowActions.ts` | Hook encapsulating all flow-level actions (save, delete, duplicate, copy as script, transfer). | Frontend |
-| `src/webview/components/Command/CommandCategory.tsx` | Renders a collapsible category section containing a list of `CommandItem`s. | Frontend |
-| `src/webview/components/Command/CommandForm.tsx` | A form component for creating and editing Commands. | Frontend |
-| `src/webview/components/Command/CommandItem.tsx` | Displays a single Command with options to run, edit, or delete it. | Frontend |
-| `src/webview/components/Command/CommandActions.tsx` | Action buttons for a command item (run, edit, copy, duplicate, export, delete). | Frontend |
-| `src/webview/components/Command/CommandInputs.tsx` | Input fields for `$variable` placeholders found in a command. | Frontend |
-| `src/webview/components/Command/CommandView.tsx` | Command tab view wiring the list, form, and command actions together. | Frontend |
-| `src/webview/components/Command/CommandList.tsx` | Renders the list of all commands, grouped by category. Includes search and filter logic. | Frontend |
-| `src/webview/components/ListActions.tsx` | Reusable toolbar component containing the Search Bar and Expand/Collapse All buttons. | Frontend |
-| `src/webview/components/SearchBar.tsx` | A controlled input component for searching through lists. | Frontend |
-| `src/webview/components/Flow/FlowCategory.tsx` | Renders a collapsible category section containing a list of `FlowItem`s. | Frontend |
-| `src/webview/components/Flow/FlowForm.tsx` | A form for creating and editing Flows. Includes async execution configuration. | Frontend |
-| `src/webview/components/Flow/FlowFormHelpers.tsx` | Helper components for `FlowForm` (e.g., inputs for adding Sleep or Echo steps). | Frontend |
-| `src/webview/components/Flow/FlowBuilder.tsx` | Manages the sequence of steps and integrates the command picker. | Frontend |
-| `src/webview/components/Flow/FlowCommandPicker.tsx` | Picker for adding existing commands, Sleep, or Echo steps. | Frontend |
-| `src/webview/components/Flow/FlowView.tsx` | Flow tab view wiring the list, form, and flow actions together. | Frontend |
-| `src/webview/components/Layout/Header.tsx` | Header with tab switch, Workspace/Personal scope toggle, and add button. | Frontend |
-| `src/webview/components/Flow/FlowItem.tsx` | Displays a single Flow with options to run, edit, delete, and view its steps. | Frontend |
-| `src/webview/components/Flow/FlowList.tsx` | Renders the list of all flows, grouped by category. | Frontend |
-| `src/webview/components/Flow/FlowStep.tsx` | Renders a single step within a Flow (Command, Sleep, or Echo). | Frontend |
-| `src/webview/components/Flow/SequenceBuilder.tsx` | A UI component for reordering and removing steps in a Flow. | Frontend |
+| **`src/extension.ts`** | **[ENTRY POINT]** Activates the extension, wires services and registers commands. | Backend |
+| `src/providers/TerminalFlowProvider.ts` | Webview view: renders HTML, pushes `updateData` and `runState`, forwards host actions. | Backend |
+| `src/providers/messageHandler.ts` | Handles validated webview messages (save, delete, run, pin, pick, import/export, history). | Backend |
+| `src/providers/ViewState.ts` | Persists tab, scope, pins and lock state. | Backend |
+| `src/services/CommandRunner.ts`, `FlowRunner.ts` | Run commands and flows; resolve variables, cwd/env, confirmations, retries and run tracking. | Backend |
+| `src/services/TerminalService.ts` | Creates and reuses terminals, runs step sequences with shell integration and captures the last typed command. | Backend |
+| `src/services/RunTracker.ts` | Active runs and the 50-entry run history (stored in workspace state); cancel with Ctrl+C. | Backend |
+| `src/services/DetectionService.ts` | Watches project files and builds the read-only Detected list. | Backend |
+| `src/services/StatusBar.ts` | Status bar item for active and last runs. | Backend |
+| `src/services/ChatParticipant.ts` | `@terminalflow` Copilot Chat participant (`/list`, `/run`). | Backend |
+| `src/services/TrustService.ts` | Workspace Trust and command approval. | Backend |
+| `src/services/BaseService.ts`, `CommandService.ts`, `FlowService.ts`, `DataManager.ts` | Workspace and personal stores, CRUD, category order and change events. | Backend |
+| `src/utils/detect.ts` | Pure parsers for package.json, Makefile, justfile, Gradle, Compose and tasks.json. | Backend |
+| `src/utils/flowExport.ts` | Flow export as shell script, Markdown runbook or GitHub Actions workflow. | Backend |
+| `src/utils/shell.ts` | Shell detection, quoting, chaining and cwd/env wrapping. | Backend |
+| `src/utils/variablePrompt.ts` | Prompts for variables when running outside the sidebar. | Backend |
+| `src/utils/searchAndRun.ts` | Quick Pick to search and run commands and flows. | Backend |
+| `src/utils/Store.ts`, `categoryUtils.ts`, `commandUtils.ts`, `logger.ts` | Atomic JSON storage and helpers. | Backend |
+| `src/shared/types.ts` | Data model and the host/webview message protocol. | Shared |
+| `src/shared/validate.ts` | Validation of webview messages and imported files. | Shared |
+| `src/shared/variables.ts` | Typed variable parsing and replacement. | Shared |
+| `src/shared/search.ts` | Search matching (`#tag`, substring, fuzzy title) and tag parsing. | Shared |
+| `schemas/*.schema.json` | JSON schemas for `.terminal/commands.json` and `flows.json`. | Shared |
+| `src/webview/App.tsx` | Root component: tabs, lock state, host actions and forms. | Frontend |
+| `src/webview/hooks/useExtensionData.ts` | Bridge to the host: data, runs, history, host actions and `requestPick`. | Frontend |
+| `src/webview/hooks/useListLogic.ts` | Grouping, filtering and reordering (buttons, keyboard and drag and drop). | Frontend |
+| `src/webview/hooks/useCategoryState.ts`, `usePersistedState.ts`, `useCommandActions.ts`, `useFlowActions.ts` | Category expansion, persisted webview state and item actions. | Frontend |
+| `src/webview/components/ui.tsx` | Shared primitives: Icon, IconButton, Button, Field, Checkbox, Combobox, StatusIcon, EmptyState, Skeleton. | Frontend |
+| `src/webview/components/Layout/Header.tsx` | Tabs, Workspace/Personal toggle and lock. | Frontend |
+| `src/webview/components/Toolbar.tsx` | Search, expand/collapse, import/export and add. | Frontend |
+| `src/webview/components/ItemList.tsx`, `CategoryHeader.tsx`, `Section.tsx` | Grouped lists with keyboard navigation and drag and drop. | Frontend |
+| `src/webview/components/VariableInputs.tsx`, `Form.tsx` | Variable inputs and form building blocks. | Frontend |
+| `src/webview/components/Command/*` | Command list, row and form. | Frontend |
+| `src/webview/components/Flow/*` | Flow list, row with step timeline, form and step descriptions. | Frontend |
+| `src/webview/components/History/HistoryView.tsx` | Running and recent runs. | Frontend |
 
 ---
 
@@ -131,42 +124,22 @@ A generic helper class for reading and writing JSON files.
 
 ### Frontend (React Webview)
 
-#### `src/webview/App.tsx`
-The root component of the React application.
-- Manages the top-level state: `activeTab` (Commands vs Flows) and `view` (List vs Form).
-- Delegates actions (`save`, `delete`, `run`) to the backend via `sendMessage`.
-- Renders the appropriate view based on state (e.g., `CommandList`, `FlowForm`).
+The webview is a React app styled only with VS Code theme variables and codicons (`@vscode/codicons`). It never builds shell text: it sends ids and variable values, and the host resolves and quotes everything.
 
-#### `src/webview/hooks/useExtensionData.ts`
-A hook to bridge React state with the VS Code Extension backend.
-- **`commands` / `flows` state**: Kept in sync with backend data via `updateData` messages.
-- **`sendMessage`**: Wrapper around `vscode.postMessage` to send events to the extension.
-- Listens for `message` events from the extension to update local state.
-
-#### `src/webview/components/Command/*`
-- **`CommandList.tsx`**: Iterates over commands, grouping them by category using `CommandCategory`. Implementation of `useListLogic` happens here to handle search and reordering.
-- **`CommandCategory.tsx`**: A collapsible section implementation. Supports reordering of the category itself via up/down buttons.
-- **`CommandItem.tsx`**: The visualization of a single command row. Supports reordering logic.
-- **`CommandForm.tsx`**: A form for adding/editing commands. Handles local form state before calling `onSave`.
-- **`CommandInputs.tsx`**: Renders text inputs for any variables (e.g., `$filename`) found in a command, allowing the user to provide values before execution.
-- **`CommandActions.tsx`**: Contains the action buttons for a command item.
-
-#### `src/webview/components/Flow/*`
-- **`FlowList.tsx`**, **`FlowCategory.tsx`**, **`FlowItem.tsx`**: Analogous to the Command components but for Flows. Supports search and reordering.
-- **`FlowForm.tsx`**: Complex form for creating flows.
-    - Uses `FlowBuilder` to manage picking commands and the order of steps.
-- **`FlowBuilder.tsx`**: Manages the sequence of steps and integrates the command picker.
-- **`FlowCommandPicker.tsx`**: Allows adding existing commands, sleep, or echo steps.
-- **`FlowStep.tsx`**: Renders individual steps inside `FlowItem`'s expanded view or `FlowBuilder`. Handles the visual distinction between regular commands, sleep, and echo.
+- **`App.tsx`** switches between the Commands, Flows and History tabs and the command/flow forms, and reacts to host actions (add, edit, lock, import, export, collapse, focus search).
+- **`useExtensionData`** keeps `commands`, `flows`, `detected`, `pinned`, `runs` and `history` in sync through `updateData` and `runState` messages. `requestPick` asks the host for a branch, file or flow step and resolves with the result.
+- **Lists** (`ItemList`) group items by category. When unlocked, items and categories can be reordered with buttons, `Alt+Up/Down` or drag and drop. Reorders send both scopes' items so nothing is dropped.
+- **Run status** for a row comes from `runs["cmd:<id>"]` or `runs["flow:<id>"]`, falling back to the latest history entry.
 
 ---
 
 ## Variable Interpolation
 
-Commands can include variables identified by a `$` prefix (e.g., `echo $message`). When variables are present:
-- The UI automatically displays input fields for each variable below the command text.
-- Running or copying the command uses the provided input values, replacing `$message` with the user's input.
-- If no input is provided, the command might fail or run with empty substitutions depending on the shell, but the capability allows dynamic executions without editing the underlying configuration.
+Commands can contain variables: `$NAME`, `${NAME}` or typed tokens `${name:kind:arg}` where `kind` is `text` (arg is a default), `choice` (arg is `a|b|c`), `branch` or `file`.
+- The sidebar shows an input per variable (a drop-down for choices, a picker button for branches and files). Values are remembered per command.
+- The host replaces variables with shell-quoted values. A blank plain `$NAME` is left as-is so the shell resolves it from the environment.
+- Outside the sidebar (Quick Pick, chat, context menu) the extension prompts for each variable.
+- Flows do not prompt: steps use the variable default or first choice.
 
 ---
 

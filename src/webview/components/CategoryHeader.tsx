@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { UpIcon, DownIcon, EditIcon, CheckIcon, CloseIcon } from './Icons';
+import { Icon, IconButton } from './ui';
 
 interface CategoryHeaderProps {
     category: string;
@@ -11,53 +11,48 @@ interface CategoryHeaderProps {
     onToggle: (category: string) => void;
     onMoveUp: (category: string) => void;
     onMoveDown: (category: string) => void;
-    onRename: (oldName: string, newName: string) => void;
+    onRename?: (oldName: string, newName: string) => void;
+    onDropItem?: (id: string) => void;
 }
 
-/**
- * Collapsible category header with reorder and inline rename (unlocked only).
- */
+/** Collapsible category header with reorder, inline rename and drop target (unlocked only). */
 export const CategoryHeader: React.FC<CategoryHeaderProps> = ({
-    category, count, isExpanded, isFirst, isLast, locked, onToggle, onMoveUp, onMoveDown, onRename
+    category, count, isExpanded, isFirst, isLast, locked, onToggle, onMoveUp, onMoveDown, onRename, onDropItem
 }) => {
     const [editing, setEditing] = useState(false);
     const [name, setName] = useState(category);
+    const [dragOver, setDragOver] = useState(false);
 
-    const startEdit = () => { setName(category); setEditing(true); };
     const commit = () => {
         const next = name.trim();
         setEditing(false);
-        if (next && next !== category) onRename(category, next);
+        if (next && next !== category) onRename?.(category, next);
     };
 
     return (
-        <div className="category-header" onClick={() => !editing && onToggle(category)}>
-            <span className={`chevron ${isExpanded ? 'expanded' : ''}`}>›</span>
+        <div className={`tf-cat ${dragOver ? 'is-drop-target' : ''}`}
+            onDragOver={e => { if (!locked && onDropItem && e.dataTransfer.types.includes('text/tf-item')) { e.preventDefault(); setDragOver(true); } }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={e => { setDragOver(false); const id = e.dataTransfer.getData('text/tf-item'); if (id) { e.preventDefault(); onDropItem?.(id); } }}>
             {editing ? (
-                <div className="category-rename" onClick={(e) => e.stopPropagation()}>
-                    <input
-                        autoFocus
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') commit();
-                            if (e.key === 'Escape') setEditing(false);
-                        }}
-                    />
-                    <button className="tf-btn" title="Save name" onClick={commit}><CheckIcon /></button>
-                    <button className="tf-btn" title="Cancel" onClick={() => setEditing(false)}><CloseIcon /></button>
+                <div className="tf-cat__rename">
+                    <input className="tf-input" autoFocus value={name} aria-label="Category name" onChange={e => setName(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') setEditing(false); }} />
+                    <IconButton icon="check" label="Save name" onClick={commit} />
+                    <IconButton icon="close" label="Cancel" onClick={() => setEditing(false)} />
                 </div>
             ) : (
-                <>
-                    <span className="category-title">{category}</span>
-                    <span className="category-count">{count}</span>
-                </>
+                <button type="button" className="tf-cat__toggle" aria-expanded={isExpanded} onClick={() => onToggle(category)}>
+                    <Icon name={isExpanded ? 'chevron-down' : 'chevron-right'} />
+                    <span className="tf-cat__title">{category}</span>
+                    <span className="tf-cat__count">{count}</span>
+                </button>
             )}
             {!locked && !editing && (
-                <div className="category-actions" onClick={(e) => e.stopPropagation()}>
-                    <button className="tf-btn" title="Rename category" onClick={startEdit}><EditIcon /></button>
-                    <button className="tf-btn" title="Move category up" disabled={isFirst} onClick={() => onMoveUp(category)}><UpIcon /></button>
-                    <button className="tf-btn" title="Move category down" disabled={isLast} onClick={() => onMoveDown(category)}><DownIcon /></button>
+                <div className="tf-cat__actions">
+                    {onRename && <IconButton icon="edit" label="Rename category" onClick={() => { setName(category); setEditing(true); }} />}
+                    <IconButton icon="arrow-up" label="Move category up" disabled={isFirst} onClick={() => onMoveUp(category)} />
+                    <IconButton icon="arrow-down" label="Move category down" disabled={isLast} onClick={() => onMoveDown(category)} />
                 </div>
             )}
         </div>

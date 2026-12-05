@@ -66,9 +66,28 @@ export const useListLogic = <T extends BaseItem>(props: UseListLogicProps<T>) =>
         onReorderItems(newItems);
     };
 
+    /** Moves an item before `beforeId` (adopting its category), or to the end of `category`. */
+    const moveItemTo = (id: string, beforeId?: string, category?: string) => {
+        if (id === beforeId) return;
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        const rest = items.filter(i => i.id !== id);
+        const target = beforeId ? rest.find(i => i.id === beforeId) : undefined;
+        const nextCategory = target ? target.category : category ?? item.category;
+        const moved = { ...item, category: nextCategory };
+        let at = target ? rest.indexOf(target) : -1;
+        if (at === -1) {
+            const lastInCat = rest.map(i => i.category || 'Uncategorized').lastIndexOf(nextCategory || 'Uncategorized');
+            at = lastInCat === -1 ? rest.length : lastInCat + 1;
+        }
+        rest.splice(at, 0, moved);
+        if (rest.every((r, i) => r === items[i])) return;
+        onReorderItems(rest);
+    };
+
     return {
         searchQuery, setSearchQuery, groupedItems, sortedCategories, expandedCategories, toggleCategory,
         expandAll, collapseAll, moveCategoryUp: (c: string) => moveCat(c, true), moveCategoryDown: (c: string) => moveCat(c, false),
-        moveItemUp: (id: string) => moveItem(id, true), moveItemDown: (id: string) => moveItem(id, false), filteredItems
+        moveItemUp: (id: string) => moveItem(id, true), moveItemDown: (id: string) => moveItem(id, false), moveItemTo, filteredItems
     };
 };

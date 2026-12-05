@@ -1,4 +1,4 @@
-import { Command, Flow, Scope, Tab, WebviewMessage, Variables } from './types';
+import { Command, Env, Flow, Scope, Tab, WebviewMessage, Variables } from './types';
 
 const MAX_ID = 200;
 const MAX_TEXT = 2000;
@@ -9,7 +9,9 @@ const MAX_ITEMS = 5000;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown, max = MAX_TEXT): v is string => typeof v === 'string' && v.length <= max;
 const isScope = (v: unknown): v is Scope => v === 'workspace' || v === 'user';
-const isTab = (v: unknown): v is Tab => v === 'commands' || v === 'flows';
+const isTab = (v: unknown): v is Tab => v === 'commands' || v === 'flows' || v === 'history';
+const MAX_TAGS = 20;
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,99}$/;
 const isStrArray = (v: unknown, max = MAX_ITEMS): v is string[] => Array.isArray(v) && v.length <= max && v.every(s => isStr(s, MAX_COMMAND));
 
 function baseFields(v: Record<string, unknown>) {
@@ -19,11 +21,24 @@ function baseFields(v: Record<string, unknown>) {
     if (!isStr(description) || !isStr(category)) return null;
     if (v.runInNewTerminal !== undefined && typeof v.runInNewTerminal !== 'boolean') return null;
     if (v.source !== undefined && !isScope(v.source)) return null;
+    if (v.tags !== undefined && !(isStrArray(v.tags, MAX_TAGS) && v.tags.every(t => isStr(t, 50)))) return null;
     return {
         id: v.id, title: v.title, description, category,
         ...(v.runInNewTerminal !== undefined ? { runInNewTerminal: v.runInNewTerminal } : {}),
-        ...(v.source !== undefined ? { source: v.source } : {})
+        ...(v.source !== undefined ? { source: v.source } : {}),
+        ...(v.tags !== undefined && (v.tags as string[]).length ? { tags: v.tags as string[] } : {})
     };
+}
+
+function toEnv(v: unknown): Env | undefined | null {
+    if (v === undefined) return undefined;
+    if (!isObj(v) || Object.keys(v).length > 100) return null;
+    const out: Env = {};
+    for (const [k, val] of Object.entries(v)) {
+        if (!ENV_NAME.test(k) || !isStr(val, 4000)) return null;
+        out[k] = val;
+    }
+    return out;
 }
 
 /** Returns a sanitized Command containing only known fields, or null if invalid. */
@@ -31,7 +46,14 @@ export function toCommand(v: unknown): Command | null {
     if (!isObj(v)) return null;
     const base = baseFields(v);
     if (!base || !isStr(v.command, MAX_COMMAND)) return null;
-    return { ...base, command: v.command } as Command;
+    const env = toEnv(v.env);
+    if (env === null || (v.cwd !== undefined && !isStr(v.cwd, 1000)) || (v.dangerous !== undefined && typeof v.dangerous !== 'boolean')) return null;
+    return {
+        ...base, command: v.command,
+        ...(v.cwd ? { cwd: v.cwd } : {}),
+        ...(env && Object.keys(env).length ? { env } : {}),
+        ...(v.dangerous ? { dangerous: true } : {})
+    } as Command;
 }
 
 /** Returns a sanitized Flow containing only known fields, or null if invalid. */
@@ -39,7 +61,13 @@ export function toFlow(v: unknown): Flow | null {
     if (!isObj(v)) return null;
     const base = baseFields(v);
     if (!base || !isStrArray(v.sequence, MAX_STEPS)) return null;
-    return { ...base, sequence: v.sequence } as Flow;
+    if (v.continueOnError !== undefined && typeof v.continueOnError !== 'boolean') return null;
+    if (v.retries !== undefined && !(Number.isInteger(v.retries) && (v.retries as number) >= 0 && (v.retries as number) <= 5)) return null;
+    return {
+        ...base, sequence: v.sequence,
+        ...(v.continueOnError ? { continueOnError: true } : {}),
+        ...(v.retries ? { retries: v.retries as number } : {})
+    } as Flow;
 }
 
 function toList<T>(v: unknown, conv: (x: unknown) => T | null): T[] | null {
@@ -95,8 +123,18 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | undefined {
         case 'exportCommands': case 'exportFlows':
             if (r.ids !== undefined && !isStrArray(r.ids)) return undefined;
             return { type: r.type, ids: r.ids as string[] | undefined };
-        case 'importCommands': case 'importFlows': case 'refresh':
+        case 'importCommands': case 'importFlows': case 'refresh': case 'clearHistory': case 'refreshDetected':
             return { type: r.type };
+        case 'setLocked': return typeof r.locked === 'boolean' ? { type: 'setLocked', locked: r.locked } : undefined;
+        case 'togglePin': case 'cancelRun':
+            return isStr(r.key, MAX_ID + 10) ? { type: r.type, key: r.key } : undefined;
+        case 'exportFlowAs': case 'saveDetected':
+            return isStr(r.id, MAX_ID) ? { type: r.type, id: r.id } : undefined;
+        case 'pickVariable':
+            if (!isStr(r.requestId, MAX_ID) || !isStr(r.name, 100) || (r.kind !== 'branch' && r.kind !== 'file')) return undefined;
+            return { type: 'pickVariable', requestId: r.requestId, name: r.name, kind: r.kind };
+        case 'pickFlowStep':
+            return isStr(r.requestId, MAX_ID) ? { type: 'pickFlowStep', requestId: r.requestId } : undefined;
         default: return undefined;
     }
 }

@@ -1,3 +1,5 @@
+import { replaceVariables } from '../shared/variables';
+
 export type ShellKind = 'posix' | 'powershell' | 'cmd';
 
 export function detectShell(shellPath: string | undefined, platform: string = process.platform): ShellKind {
@@ -19,16 +21,16 @@ const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 const SAFE_VALUE = /^[A-Za-z0-9_@%+=:,./~-]*$/;
 
 /**
- * Substitutes `$NAME` tokens with user supplied values.
+ * Substitutes `$NAME` and `${NAME:kind:arg}` tokens with user supplied values (or a typed default).
  * Blank values are skipped so the shell can resolve them from the environment.
  * Values with control characters are rejected; values with shell metacharacters are quoted.
  */
 export function interpolateVariables(command: string, variables: Record<string, string> | undefined, shell: ShellKind = 'posix'): string {
     const values = variables || {};
-    return command.replace(/\$(\w+)/g, (token, name: string) => {
-        const value = values[name];
-        if (!value) return token;
-        if (CONTROL_CHARS.test(value)) throw new Error(`Variable $${name} contains control characters.`);
+    return replaceVariables(command, spec => {
+        const value = values[spec.name] || spec.defaultValue;
+        if (!value) return undefined;
+        if (CONTROL_CHARS.test(value)) throw new Error(`Variable $${spec.name} contains control characters.`);
         return SAFE_VALUE.test(value) ? value : shellQuote(value, shell);
     });
 }
@@ -65,4 +67,31 @@ export function getSleepCommand(ms: number, shell: ShellKind = 'posix'): string 
 const SECRET_PATTERN = /(password|passwd|secret|token|api[_-]?key|authorization:\s*bearer)\s*[=:]\s*\S{6,}/i;
 export function looksLikeSecret(command: string): boolean {
     return SECRET_PATTERN.test(command);
+}
+
+/** Separator that runs the next command regardless of the previous exit code. */
+export function getSequenceSeparator(shell: ShellKind): string {
+    return shell === 'cmd' ? ' & ' : '; ';
+}
+
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+export const isValidEnvName = (name: string) => ENV_NAME.test(name);
+
+/**
+ * Wraps a command so it runs in `cwd` with extra environment variables, without
+ * changing the directory of the shared terminal (POSIX uses a subshell).
+ */
+export function wrapWithCwdEnv(line: string, cwd: string | undefined, env: Record<string, string> | undefined, shell: ShellKind = 'posix'): string {
+    const vars = Object.entries(env || {}).filter(([k]) => isValidEnvName(k));
+    if (!cwd && !vars.length) return line;
+    if (shell === 'powershell') {
+        const parts = [...(cwd ? [`Push-Location ${shellQuote(cwd, shell)}`] : []), ...vars.map(([k, v]) => `$env:${k} = ${shellQuote(stripControl(v), shell)}`)];
+        return `& { ${parts.join('; ')}; try { ${line} } finally { ${cwd ? 'Pop-Location' : ''} } }`;
+    }
+    if (shell === 'cmd') {
+        const parts = [...(cwd ? [`pushd ${shellQuote(cwd, shell)}`] : []), ...vars.map(([k, v]) => `set "${k}=${stripControl(v).replace(/"/g, '')}"`)];
+        return `${parts.join(' && ')} && ${line}${cwd ? ' & popd' : ''}`;
+    }
+    const parts = [...(cwd ? [`cd ${shellQuote(cwd)}`] : []), ...vars.map(([k, v]) => `export ${k}=${shellQuote(stripControl(v))}`)];
+    return `(${parts.join(' && ')} && ${line})`;
 }

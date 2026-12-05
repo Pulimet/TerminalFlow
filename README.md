@@ -7,63 +7,63 @@ Terminal Flow is a VS Code extension that lets you save, organize, and execute s
 
 ## ✨ Features
 
-### 📂 Project-Based Storage
-Commands and flows are stored in `.terminal/commands.json` and `.terminal/flows.json` in your workspace root. Commit them to Git and share with your team.
+### 📂 Project and Personal Storage
+Commands and flows live in `.terminal/commands.json` and `.terminal/flows.json` in your workspace (commit them and share with your team), or in `~/.terminal` for personal items. Switch with the **Workspace / Personal** toggle. JSON schemas give you validation and autocomplete when editing the files by hand.
 
-### 👤 Personal Storage
-Manage your private commands and flows in a global `~/.terminal` folder. Toggle between Workspace and Personal views to keep your environment organized.
+### ⚡️ One-Click Execution with Live Status
+Run any command from the sidebar. Each row shows the status of its last run (running, succeeded, failed with exit code, cancelled). Stop a running command or flow from the row, the History tab or the status bar.
 
+### 🧭 Detected Project Commands
+Terminal Flow finds commands your project already has and lists them read-only under **Detected in project**: `package.json` scripts (npm, pnpm, yarn, bun), Makefile targets, justfile recipes, Gradle wrapper tasks, Docker Compose and `.vscode/tasks.json`. Run them directly or save one to your workspace commands. Disable with `terminalFlow.detectCommands`.
 
-### ⚡️ One-Click Execution
-Run complex shell commands instantly from the sidebar — no need to remember or retype them.
+### 📝 Typed Variables
+Make commands reusable with variables. Values are shell-quoted by the extension and remembered per command.
 
-### 🔍 Quick Pick Execution
-Use the **Terminal Flow: Search and Run** command from the command palette to instantly find and run your commands or flows without opening the sidebar.
+| Syntax | Input |
+|---|---|
+| `$NAME` or `${NAME}` | Text; left blank, the shell resolves it from the environment |
+| `${msg:text:default}` | Text with a default value |
+| `${env:choice:dev\|prod}` | Drop-down of choices |
+| `${branch:branch}` | Text with a Git branch picker |
+| `${path:file}` | Text with a workspace file picker |
 
-### 📝 Variable Interpolation
-Use variables like `$filename` or `$branch` in your commands. Terminal Flow will prompt you to fill in these values before execution, making your commands reusable and dynamic. Variables left blank fall back to the system environment variable of the same name.
+Flows do not prompt: their commands use the variable defaults (or the first choice), and plain `$VAR` passes through to the shell.
 
-### 🔗 Command Flows
-Chain multiple commands together into reproducible workflows (e.g., *Build → Test → Deploy*). Commands execute sequentially, each waiting for the previous to succeed.
+### 🔗 Flows
+Chain commands into reproducible workflows (for example *Build, Test, Deploy*). Steps can be saved commands or inline steps: custom shell command, **sleep**, **echo** and **confirm before continuing**. With shell integration, a flow stops at the first failing step unless **Continue after a failed step** is on, and failed steps can be retried up to 5 times. Expand a flow to see a live step timeline, or start it from any step with **Run from here**.
 
-### 🔒 Lock Mode
-The UI is locked by default to prevent accidental changes. Click the lock in the header to enable editing, category rename and reordering. Run and Copy always work.
+### 📤 Export Flows as Scripts, Runbooks or CI
+**Export Flow As...** turns a flow into a shell script, a Markdown runbook or a GitHub Actions workflow.
 
-### ⌨ Custom Flow Commands
-Add an inline shell command as a flow step without saving it to your command library.
+### 🕘 Run History
+The **History** tab lists active runs and the last 50 runs with status, duration and exit code. Run any of them again with one click, or use **Terminal Flow: Run Last Again**.
 
-### ⏱ Built-in Sleep & Echo
-Insert **sleep** (with configurable delay) and **echo** (with custom messages) steps directly into flows — no need to create separate commands for them.
+### 📌 Pins, Tags and Smart Search
+Pin favourites to the top of the list. Add tags and filter with `#tag`; search also matches titles, descriptions, command text and fuzzy titles.
 
-### ⚡️ Async Execution
-Configure individual commands or entire flows to run in their own dedicated terminal windows, allowing parallel execution alongside your main work.
+### 🔐 Safety
+- The UI is locked by default. Unlock it from the header to add, edit, delete, reorder or rename. Run and Copy always work.
+- Mark a command as **dangerous** to require confirmation before it runs.
+- Workspace commands only run in a trusted workspace; optionally confirm commands you did not create (`terminalFlow.requireApprovalForWorkspaceCommands`).
+- Deleting a command used by a flow is blocked and the affected flows are listed.
 
-### ⏯ Flexible Flows
-Start your flows from any step in the sequence using the "Run from here" (⬇) button.
+### 🧰 Per-Command Options
+Set a working directory and environment variables per command, and choose whether it runs in a new terminal.
 
-### 🎨 Modern UI
-Clean, React-based sidebar interface that blends seamlessly with your VS Code theme. Categories are collapsible and remember their state.
+### 🎨 Modern, Accessible UI
+A sidebar built with VS Code codicons and theme colours. Full keyboard navigation, drag and drop reordering (when unlocked), collapsible categories with inline rename, and responsive layout for narrow sidebars.
 
-### 🔍 Smart Search
-Instantly filter your commands and flows. Search works across titles, descriptions, and even the command code itself.
+### 📊 Status Bar and Notifications
+A status bar item shows active runs and the last result; click it to stop or rerun. Get a notification when a long run finishes (`terminalFlow.notifyOnCompletion`: `off`, `long`, `always`).
 
-### ↕️ Easy Organization
-Keep your workspace tidy by reordering both categories and individual commands using the up/down controls.
+### 💬 Copilot Chat
+Ask `@terminalflow` in Copilot Chat: `/list` matching commands and flows, or `/run` the best match.
 
-### 🔄 Live Sync
-Edit the JSON files directly or use the UI — both stay in sync instantly via file watchers.
+### 💾 Save Last Terminal Command
+**Terminal Flow: Save Last Terminal Command** saves the last command you typed in a terminal (requires shell integration) as a workspace command.
 
-### 📤 Export & Import
-Easily backup or share your commands and flows. Supports exporting individual items or your entire collection, with automatic dependency handling for flows.
-
-### 📋 Copy to Clipboard
-Copy any command's shell text in one click. For flows, copy individual step commands or the entire flow sequence as a single shell script.
-
-### 🔁 Duplicate
-Quickly duplicate existing commands or flows as a starting point for new ones.
-
-### 🔒 Protected Command Deletion
-When attempting to delete a command that is used by one or more flows, the extension warns you and lists the affected flows — preventing accidental breakage.
+### 🔄 Live Sync, Import, Export, Copy and Duplicate
+JSON edits and UI changes stay in sync via file watchers. Export or import single items or whole collections (flows include the commands they use), copy any command or a whole flow as a script, and duplicate items as a starting point.
 
 ---
 
@@ -83,21 +83,37 @@ Or manually:
 
 ## 🚀 Usage
 
-1. Open the **Terminal Flow** icon in the Activity Bar (terminal icon in the sidebar).
+1. Open the **Terminal Flow** icon in the Activity Bar.
+2. Click the lock in the header to unlock editing, then **+** to add a command or flow.
+3. Click ▶ on a row to run it. Fill in variable inputs first if the command has any.
 
-### Commands Tab
-- Click **+ Add Command** to create a new shell command.
-- Enter a **Title**, **Description**, **Category**, and the **Command**.
-- Click ▶ to run it in the integrated terminal.
-- Commands are grouped by category with collapsible sections.
-- Use the **Search Bar** at the top to filter commands.
-- Use the **▲ ▼** buttons to reorder commands and categories.
+### Keyboard shortcuts
 
-### Flows Tab
-- Click **+ Add Flow** to create a workflow sequence.
-- Pick from your existing commands, or add built-in **Sleep** and **Echo** steps.
-- Reorder steps with ↑↓ arrows.
-- Click ▶ on a flow to run the entire sequence, or expand it and ▶ individual steps.
+| Key | Action |
+|---|---|
+| `Cmd+Alt+R` / `Ctrl+Alt+R` | Search and Run (Quick Pick) |
+| `/` | Focus search |
+| `Down` from search | Move to the first row |
+| `Up` / `Down`, `Home` / `End` | Move between rows |
+| `Enter` | Run the focused row |
+| `F2` | Edit the focused row (unlocked) |
+| `Delete` | Delete the focused row (unlocked) |
+| `Alt+Up` / `Alt+Down` | Reorder the focused row (unlocked) |
+| `Escape` | Clear search, or cancel a form |
+| `Cmd+Enter` / `Ctrl+Enter` | Save a form |
+
+Right-click a row for Run, Edit, Pin, Copy and Delete. The view title bar has Add, Lock, Import, Export, Collapse All and Show Run History.
+
+### Settings
+
+| Setting | Default | Description |
+|---|---|---|
+| `terminalFlow.printCommandTitle` | `true` | Echo the title before running a command |
+| `terminalFlow.requireApprovalForWorkspaceCommands` | `false` | Confirm `.terminal` commands not created in this workspace before they run |
+| `terminalFlow.newTerminalDelay` | `1500` | Fallback wait (ms) for a new terminal when shell integration is unavailable |
+| `terminalFlow.detectCommands` | `true` | Show detected project commands |
+| `terminalFlow.notifyOnCompletion` | `long` | Notify when runs finish |
+| `terminalFlow.statusBar.enabled` | `true` | Show the status bar item |
 
 ---
 

@@ -1,71 +1,50 @@
 import React from 'react';
-import { LockIcon, UnlockIcon, PlusIcon } from '../Icons';
+import { Scope, Tab } from '../../types';
+import { Icon, IconButton } from '../ui';
 
 interface HeaderProps {
-    tab: 'commands' | 'flows';
-    setTab: (tab: 'commands' | 'flows') => void;
-    scope: 'workspace' | 'user';
-    setScope: (scope: 'workspace' | 'user') => void;
-    showAddButton: boolean;
-    onAdd: () => void;
+    tab: Tab;
+    setTab: (tab: Tab) => void;
+    scope: Scope;
+    setScope: (scope: Scope) => void;
+    counts: Record<Tab, number>;
+    runningCount: number;
     locked: boolean;
     onToggleLock: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, showAddButton, onAdd, locked, onToggleLock }) => {
-    return (
-        <div className="header">
-            <div className="tabs">
-                <button
-                    className={tab === 'commands' ? 'active' : ''}
-                    onClick={() => setTab('commands')}
-                >
-                    Commands
+const TABS: { id: Tab; label: string; icon: string }[] = [
+    { id: 'commands', label: 'Commands', icon: 'terminal' },
+    { id: 'flows', label: 'Flows', icon: 'list-ordered' },
+    { id: 'history', label: 'History', icon: 'history' }
+];
+
+/** Tabs, scope switch and lock toggle. */
+export const Header: React.FC<HeaderProps> = ({ tab, setTab, scope, setScope, counts, runningCount, locked, onToggleLock }) => (
+    <header className="tf-header">
+        <div className="tf-tabs" role="tablist" aria-label="Sections">
+            {TABS.map(t => (
+                <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`tf-tab ${tab === t.id ? 'is-active' : ''}`}
+                    onClick={() => setTab(t.id)} title={t.label}>
+                    <Icon name={t.id === 'history' && runningCount ? 'loading' : t.icon} className={t.id === 'history' && runningCount ? 'codicon-modifier-spin' : ''} />
+                    <span className="tf-tab__label">{t.label}</span>
+                    {counts[t.id] > 0 && <span className="tf-tab__count">{counts[t.id]}</span>}
                 </button>
-                <button
-                    className={tab === 'flows' ? 'active' : ''}
-                    onClick={() => setTab('flows')}
-                >
-                    Flows
-                </button>
-            </div>
-            <div className="scope-toggle">
-                <button
-                    className={scope === 'workspace' ? 'active' : ''}
-                    title="Items stored in this workspace's .terminal folder"
-                    onClick={() => setScope('workspace')}
-                >
-                    Workspace
-                </button>
-                <button
-                    className={scope === 'user' ? 'active' : ''}
-                    title="Your personal items, available in every workspace"
-                    onClick={() => setScope('user')}
-                >
-                    Personal
-                </button>
-            </div>
-            <div className="header-actions">
-                <button
-                    className={`tf-btn lock-button ${locked ? '' : 'unlocked'}`}
-                    onClick={onToggleLock}
-                    aria-label={locked ? 'Enable editing' : 'Lock editing'}
-                    aria-pressed={!locked}
-                    title={locked ? 'Locked: click to enable editing' : 'Editing enabled: click to lock'}
-                >
-                    {locked ? <LockIcon /> : <UnlockIcon />}
-                </button>
-                {showAddButton && (
-                    <button
-                        className="add-button"
-                        onClick={onAdd}
-                        aria-label={`Add ${tab === 'commands' ? 'Command' : 'Flow'}`}
-                        title={`Add ${tab === 'commands' ? 'Command' : 'Flow'}`}
-                    >
-                        <PlusIcon />
-                    </button>
-                )}
-            </div>
+            ))}
         </div>
-    );
-};
+        <div className="tf-header__row">
+            {tab !== 'history' ? (
+                <div className="tf-segmented" role="radiogroup" aria-label="Scope">
+                    {(['workspace', 'user'] as Scope[]).map(s => (
+                        <button key={s} type="button" role="radio" aria-checked={scope === s} className={scope === s ? 'is-active' : ''} onClick={() => setScope(s)}
+                            title={s === 'workspace' ? 'Stored in .terminal of this workspace' : 'Stored in your home folder, available in every workspace'}>
+                            <Icon name={s === 'workspace' ? 'folder' : 'account'} />{s === 'workspace' ? 'Workspace' : 'Personal'}
+                        </button>
+                    ))}
+                </div>
+            ) : <span className="tf-header__spacer" />}
+            <IconButton icon={locked ? 'lock' : 'unlock'} label={locked ? 'Unlock to edit' : 'Lock editing'} variant={locked ? 'default' : 'active'}
+                onClick={onToggleLock} aria-pressed={!locked} />
+        </div>
+    </header>
+);

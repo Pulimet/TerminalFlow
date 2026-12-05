@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Terminal Flow flows",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "sequence"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique id."
+      },
+      "title": {
+        "type": "string",
+        "description": "Display title."
+      },
+      "description": {
+        "type": "string"
+      },
+      "category": {
+        "type": "string",
+        "description": "Group name in the sidebar."
+      },
+      "runInNewTerminal": {
+        "type": "boolean",
+        "description": "Run in a dedicated new terminal."
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Tags; filter with #tag in search."
+      },
+      "sequence": {
+        "type": "array",
+        "description": "Command ids or special steps: __sleep:<ms>, __echo:<text>, __cmd:<shell>, __confirm:<question>.",
+        "items": {
+          "type": "string"
+        }
+      },
+      "continueOnError": {
+        "type": "boolean",
+        "description": "Keep running remaining steps after a failure."
+      },
+      "retries": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5,
+        "description": "Extra attempts for a failed step (needs shell integration)."
+      },
+      "source": {
+        "enum": [
+          "workspace",
+          "user"
+        ]
+      }
+    }
+  }
+}
