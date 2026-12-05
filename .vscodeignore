@@ -14,3 +14,7 @@ dist/webview.js.map
 esbuild.js
 tsconfig.json
 .local
+out/**
+.github/**
+DOCUMENTATION.md
+VERIFICATION.md
