@@ -52,6 +52,7 @@ test('ViewState reads defaults and persists changes', async () => {
 
 test('TrustService approves, detects modified content and handles untrusted workspace', async () => {
     mock.reset();
+    mock.config = { requireApprovalForWorkspaceCommands: true };
     const m = memento();
     const t = new TrustService(m);
     const item = { key: 'cmd:a', label: 'A', text: 'ls', source: 'workspace' as const };
@@ -77,10 +78,18 @@ test('TrustService approves, detects modified content and handles untrusted work
     assert.equal(mock.warnings.length, 1);
 });
 
+test('TrustService skips the approval prompt unless the setting is enabled', async () => {
+    mock.reset();
+    const t = new TrustService(memento());
+    assert.equal(await t.ensure([{ key: 'k', label: 'L', text: 'ls' }]), true);
+    assert.equal(mock.warnings.length, 0);
+});
+
 function workspaceTrusted(v: boolean) { (vscode.workspace as { isTrusted: boolean }).isTrusted = v; }
 
 test('TrustService truncates long previews and lists at most five items', async () => {
     mock.reset();
+    mock.config = { requireApprovalForWorkspaceCommands: true };
     const t = new TrustService(memento());
     const items = Array.from({ length: 7 }, (_, i) => ({ key: `k${i}`, label: `L${i}`, text: 'x'.repeat(200) }));
     mock.warningChoice = 'Run and Trust';
@@ -215,6 +224,7 @@ test('CommandRunner.runCommand reports missing commands and trust refusal', asyn
 test('CommandRunner.runCommand does nothing when workspace command is not approved', async () => {
     const { dm, runner } = await setup();
     await dm.commandService.saveCommand(c('a'));
+    mock.config = { newTerminalDelay: 0, requireApprovalForWorkspaceCommands: true };
     mock.warningChoice = undefined;
     await runner.runCommand('a');
     assert.equal(mock.terminals.length, 0);
@@ -288,6 +298,7 @@ test('FlowRunner does nothing when trust is refused', async () => {
     const { dm, flows } = await setup();
     await dm.commandService.saveCommand(c('a'));
     await dm.flowService.saveFlow(f('x', ['a']));
+    mock.config = { newTerminalDelay: 0, requireApprovalForWorkspaceCommands: true };
     mock.warningChoice = undefined;
     await flows.runFlow('x');
     assert.equal(mock.terminals.length, 0);
