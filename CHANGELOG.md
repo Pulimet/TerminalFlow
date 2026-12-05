@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.1.0]
+## [0.0.15] - 2026-12-05
 
 ### Added
 - **Redesigned sidebar**: codicons, theme-aware components, a History tab, keyboard navigation, drag and drop reordering, inline category rename, skeleton loading, empty states and a responsive narrow layout.
