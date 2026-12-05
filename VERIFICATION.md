@@ -79,7 +79,7 @@ Follow these steps to validate that the **Terminal Flow** extension is working c
   - **Verify**: The order changes immediately.
   - Reload the extension (or restart VS Code).
   - **Verify**: The new order persists.
-- **Commands**:
+- [ ] **Commands**:
   - Add two commands to "Alpha": "Command 1" and "Command 2".
   - Use the **▲ / ▼** buttons on "Command 2" to move it up.
   - **Verify**: "Command 2" is now above "Command 1".
@@ -114,9 +114,9 @@ Follow these steps to validate that the **Terminal Flow** extension is working c
 
 ## 10. Duplicate Validation
 - [ ] Click the duplicate icon on a command.
-- [ ] **Verify**: A new command with "Copy of" prefix appears in the list.
+- [ ] **Verify**: A new command with a " (copy)" suffix appears in the list.
 - [ ] Click the duplicate icon on a flow.
-- [ ] **Verify**: A new flow with "Copy of" prefix appears in the list.
+- [ ] **Verify**: A new flow with a " (copy)" suffix appears in the list.
 
 ## 11. Protected Command Deletion Validation
 - [ ] Create a command (e.g., "Shared Command") and add it as a step to a flow.
@@ -143,7 +143,7 @@ Follow these steps to validate that the **Terminal Flow** extension is working c
 
 ## 14. Persistence & Sync
 - [ ] Close the Extension Development Host window.
-- [ ] Relaunch formatting `F5`.
+- [ ] Relaunch with `F5`.
 - [ ] **Verify**: Your `Test Echo` and `Test Flow` are still there (Persistence works).
 - [ ] **Manual Edit**:
   - Open `.terminal/commands.json`.
@@ -206,7 +206,7 @@ Use this method to install and test the extension in your regular VS Code (not j
 - Hub URL: https://marketplace.visualstudio.com/manage/publishers/<publisher>/extensions/terminal-flow/hub
 
 ### Update an Existing Published Extension
-- [ ] Bump the version in `package.json` (e.g., `"version": "0.0.10"`).
+- [ ] Bump the version in `package.json` (e.g., `"version": "0.0.15"`).
 - [ ] Run `npm run compile`.
 - [ ] Login `vsce login <your-publisher-name>`.
 - [ ] Run `vsce publish`.

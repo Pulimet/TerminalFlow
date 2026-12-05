@@ -21,12 +21,17 @@ In **TerminalFlow**, the extension activates on startup (`onStartupFinished`), i
 |-----------|-------------|------|
 | **`src/extension.ts`** | **[ENTRY POINT]** The main entry file where the extension is activated and dependencies are initialized. | Backend |
 | `src/providers/TerminalFlowProvider.ts` | Manages the Webview View, handling initialization and message passing between the UI and backend. | Backend |
-| `src/services/CommandRunner.ts` | Handles the execution of shell commands and flows in the VS Code integrated terminal. | Backend |
+| `src/providers/messageHandler.ts` | Handles messages sent from the Webview (save, delete, move, import/export, clipboard, etc.). | Backend |
+| `src/services/CommandRunner.ts` | Handles the execution of individual shell commands in the VS Code integrated terminal. | Backend |
+| `src/services/FlowRunner.ts` | Handles the execution of flows (sequences of commands, sleep, and echo steps). | Backend |
+| `src/services/TerminalService.ts` | Creates, reuses, and disposes the integrated terminals used by the runners. | Backend |
+| `src/services/BaseService.ts` | Generic base class for Command/Flow services (workspace + personal stores, category order, change events). | Backend |
 | `src/services/DataManager.ts` | Central entry point for data management, coordinating `CommandService` and `FlowService`. | Backend |
 | `src/utils/searchAndRun.ts` | VS Code command handler for searching and running existing commands/flows via Quick Pick. | Backend |
 | `src/services/CommandService.ts` | Manages CRUD operations and persistence for Commands (`commands.json`). | Backend |
 | `src/services/FlowService.ts` | Manages CRUD operations and persistence for Flows (`flows.json`). | Backend |
 | `src/utils/Store.ts` | A generic file-based storage utility used by services to read/write JSON files. | Backend |
+| `src/utils/categoryUtils.ts`, `commandUtils.ts`, `common.ts` | Shared helpers for category cleanup, special step resolution (`__sleep`/`__echo`) and title echo, and delays. | Backend |
 | `src/webview/App.tsx` | The main React component for the Webview UI, managing state and routing. | Frontend |
 | `src/webview/index.tsx` | The entry point for the React application, rendering `App` into the DOM. | Frontend |
 | `src/webview/types.ts` | TypeScript interfaces defining the shape of `Command`, `Flow`, and component props. | Shared |
@@ -39,13 +44,19 @@ In **TerminalFlow**, the extension activates on startup (`onStartupFinished`), i
 | `src/webview/components/Command/CommandCategory.tsx` | Renders a collapsible category section containing a list of `CommandItem`s. | Frontend |
 | `src/webview/components/Command/CommandForm.tsx` | A form component for creating and editing Commands. | Frontend |
 | `src/webview/components/Command/CommandItem.tsx` | Displays a single Command with options to run, edit, or delete it. | Frontend |
-| `src/webview/components/Command/CommandList.tsx` | Renders the list of all commands, grouped by category. | Frontend |
+| `src/webview/components/Command/CommandActions.tsx` | Action buttons for a command item (run, edit, copy, duplicate, export, delete). | Frontend |
+| `src/webview/components/Command/CommandInputs.tsx` | Input fields for `$variable` placeholders found in a command. | Frontend |
+| `src/webview/components/Command/CommandView.tsx` | Command tab view wiring the list, form, and command actions together. | Frontend |
 | `src/webview/components/Command/CommandList.tsx` | Renders the list of all commands, grouped by category. Includes search and filter logic. | Frontend |
 | `src/webview/components/ListActions.tsx` | Reusable toolbar component containing the Search Bar and Expand/Collapse All buttons. | Frontend |
 | `src/webview/components/SearchBar.tsx` | A controlled input component for searching through lists. | Frontend |
 | `src/webview/components/Flow/FlowCategory.tsx` | Renders a collapsible category section containing a list of `FlowItem`s. | Frontend |
 | `src/webview/components/Flow/FlowForm.tsx` | A form for creating and editing Flows. Includes async execution configuration. | Frontend |
 | `src/webview/components/Flow/FlowFormHelpers.tsx` | Helper components for `FlowForm` (e.g., inputs for adding Sleep or Echo steps). | Frontend |
+| `src/webview/components/Flow/FlowBuilder.tsx` | Manages the sequence of steps and integrates the command picker. | Frontend |
+| `src/webview/components/Flow/FlowCommandPicker.tsx` | Picker for adding existing commands, Sleep, or Echo steps. | Frontend |
+| `src/webview/components/Flow/FlowView.tsx` | Flow tab view wiring the list, form, and flow actions together. | Frontend |
+| `src/webview/components/Layout/Header.tsx` | Header with tab switch, Workspace/Personal scope toggle, and add button. | Frontend |
 | `src/webview/components/Flow/FlowItem.tsx` | Displays a single Flow with options to run, edit, delete, and view its steps. | Frontend |
 | `src/webview/components/Flow/FlowList.tsx` | Renders the list of all flows, grouped by category. | Frontend |
 | `src/webview/components/Flow/FlowStep.tsx` | Renders a single step within a Flow (Command, Sleep, or Echo). | Frontend |
@@ -74,24 +85,31 @@ This is the **entry point** of the extension.
 - **`activate(context)`**:
     - Checks if a workspace folder is open.
     - Initializes `DataManager` for handling data.
-    - Initializes `CommandRunner` for executing commands.
+    - Initializes `TerminalService`, `CommandRunner` (commands), and `FlowRunner` (flows).
     - Registers the `TerminalFlowProvider` for the Webview.
-    - Registers VS Code commands: `terminal-flow.runCommand`, `terminal-flow.runFlow`, `terminal-flow.refresh`, `terminal-flow.searchAndRun`.
+    - Registers VS Code commands: `terminal-flow.runCommand`, `terminal-flow.runFlow`, `terminal-flow.searchAndRun`, `terminal-flow.openSettings`.
+    - Disposes terminals created by `TerminalService` on shutdown.
 - **`deactivate()`**: Cleanup function (currently empty).
 
 #### `src/providers/TerminalFlowProvider.ts`
 Implements `vscode.WebviewViewProvider` to feed the React app into the Sidebar.
 - **`resolveWebviewView`**: Sets up the Webview options (enabling scripts) and HTML content.
-- **Message Handling**: Listens for messages from the frontend (`runCommand`, `saveCommand`, `deleteFlow`, etc.) and delegates them to `DataManager` or `CommandRunner` via `vscode.commands.executeCommand`.
+- **Message Handling**: Listens for messages from the frontend (`runCommand`, `saveCommand`, `deleteFlow`, etc.) and delegates them to `DataManager` or to the run commands via `vscode.commands.executeCommand`. Message handling lives in `messageHandler.ts`.
 - **`_getHtmlForWebview`**: Generates the HTML string, injecting the compiled React script (`dist/webview.js`) and CSS.
 
 #### `src/services/CommandRunner.ts`
-Responsible for execution logic.
-- **`runCommand(id)`**: Fetches command details and sends the command text to the "Terminal Flow" integrated terminal.
-- **`runFlow(id)`**: Fetches flow details and executes the sequence of steps.
+Responsible for running single commands and resolving command strings.
+- **`runCommand(id, interpolatedCommand?)`**: Fetches command details and sends the command text to the "Terminal Flow" terminal (or a new terminal if `runInNewTerminal` is set). Prints the title first when `terminalFlow.printCommandTitle` is enabled.
+- **`resolveCommand(id, shouldPrintTitle)`**: Resolves a command ID or special step to a shell string.
+
+#### `src/services/FlowRunner.ts`
+Responsible for running flows.
+- **`runFlow(id, fromIndex?)`**: Executes a flow's sequence, optionally starting from a given step.
     - Supports special steps: `__sleep:ms` (pauses execution) and `__echo:text` (prints text).
-    - Chains commands using `&&` for sequential execution.
-- **`getTerminal()`**: Manages a singleton terminal instance named "Terminal Flow", ensuring it is recreated if closed.
+    - Chains shared-terminal commands using `&&`; commands marked `runInNewTerminal` open their own terminal.
+
+#### `src/services/TerminalService.ts`
+Manages terminals. `getTerminal()` returns a singleton terminal named "Terminal Flow", recreated if closed; `createNewTerminal(name)` creates dedicated terminals.
 
 #### `src/services/DataManager.ts`
 Central service for data management.
@@ -101,8 +119,8 @@ Central service for data management.
 
 #### `src/services/CommandService.ts` & `src/services/FlowService.ts`
 Dedicated services for managing Commands and Flows respectively.
-- Uses `Store` to read/write to `commands.json` and `flows.json`.
-- Handles CRUD operations (get, save, delete).
+- Use `Store` to read/write to `commands.json` and `flows.json`.
+- Handles CRUD operations (get, save, delete) via the shared `BaseService`, covering both workspace (`.terminal`) and personal (`~/.terminal`) storage.
 - Manages category order persistence.
 
 #### `src/utils/Store.ts`
@@ -157,7 +175,7 @@ Commands can include variables identified by a `$` prefix (e.g., `echo $message`
 The extension contributes a command to the VS Code Command Palette: `Terminal Flow: Search and Run`.
 - When triggered, it presents a native VS Code Quick Pick interface containing all your saved commands and flows.
 - Typing filters the list instantly.
-- Selecting an item immediately executes it using the `CommandRunner`.
+- Selecting an item immediately executes it using the `CommandRunner` (commands) or `FlowRunner` (flows).
 
 ---
 
@@ -169,7 +187,7 @@ The extension contributes a command to the VS Code Command Palette: `Terminal Fl
 - **Copy Flow as Script**: Click the script icon in a flow's header to copy the entire sequence as a single chained shell script.
 
 ### Duplicate
-- **Duplicate Command / Flow**: Click the duplicate icon on any command or flow to instantly create a copy with a "Copy of" prefix, ready to edit.
+- **Duplicate Command / Flow**: Click the duplicate icon on any command or flow to instantly create a copy with a " (copy)" suffix, ready to edit.
 
 ### Protected Deletion
 - **Guarded Command Delete**: Deleting a command that is referenced by existing flows is blocked. The extension displays a warning message listing all affected flows by name.
