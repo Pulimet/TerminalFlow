@@ -36,17 +36,18 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
     }
 
     private fun setup() {
+        val log = com.intellij.openapi.diagnostic.Logger.getInstance(TerminalFlowPanel::class.java)
         val b = JBCefBrowser()
         browser = b
         Disposer.register(this, b)
         val q = JBCefJSQuery.create(b)
         query = q
         q.addHandler { raw ->
+            log.warn("webview message from page: ${raw.take(80)}")
             val message = try { JsonParser.parseString(raw).asJsonObject } catch (_: Exception) { null }
             if (message != null) ApplicationManager.getApplication().executeOnPooledThread { dispatch(message) }
             null
         }
-        val log = com.intellij.openapi.diagnostic.Logger.getInstance(TerminalFlowPanel::class.java)
         b.jbCefClient.addDisplayHandler(object : org.cef.handler.CefDisplayHandlerAdapter() {
             override fun onConsoleMessage(browser: org.cef.browser.CefBrowser?, level: org.cef.CefSettings.LogSeverity?, message: String?, source: String?, line: Int): Boolean {
                 log.warn("webview console [$level] $message ($source:$line)")
@@ -54,6 +55,9 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
             }
         }, b.cefBrowser)
         b.jbCefClient.addLoadHandler(object : org.cef.handler.CefLoadHandlerAdapter() {
+            override fun onLoadEnd(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, httpStatusCode: Int) {
+                log.warn("webview load end status=$httpStatusCode main=${frame?.isMain}")
+            }
             override fun onLoadError(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, errorCode: org.cef.handler.CefLoadHandler.ErrorCode?, errorText: String?, failedUrl: String?) {
                 log.warn("webview load error $errorCode $errorText $failedUrl")
             }
@@ -79,7 +83,9 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
     private fun loadPage() {
         val b = browser ?: return
         val q = query ?: return
-        b.loadHTML(buildHtml(q.inject("JSON.stringify(message)")))
+        val html = buildHtml(q.inject("JSON.stringify(message)"))
+        com.intellij.openapi.diagnostic.Logger.getInstance(TerminalFlowPanel::class.java).warn("webview loading html, ${html.length} chars")
+        b.loadHTML(html)
     }
 
     fun post(message: JsonObject) {
