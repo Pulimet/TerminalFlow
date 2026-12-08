@@ -2,6 +2,7 @@ const esbuild = require("esbuild");
 
 const production = process.argv.includes('--production');
 const watch = process.argv.includes('--watch');
+const intellij = process.argv.includes('--intellij');
 
 /**
  * @type {import('esbuild').Plugin}
@@ -22,7 +23,22 @@ const esbuildProblemMatcherPlugin = {
     },
 };
 
+/** Builds only the webview for the IntelliJ plugin, with the font inlined so it loads from an HTML string. */
+async function buildIntellij() {
+    await esbuild.build({
+        entryPoints: ['src/webview/index.tsx'],
+        bundle: true,
+        format: 'iife',
+        minify: true,
+        platform: 'browser',
+        outfile: 'intellij/src/main/resources/webview/webview.js',
+        loader: { '.ttf': 'dataurl' },
+        logLevel: 'info',
+    });
+}
+
 async function main() {
+    if (intellij) return buildIntellij();
     const ctxExtension = await esbuild.context({
         entryPoints: [
             'src/extension.ts'

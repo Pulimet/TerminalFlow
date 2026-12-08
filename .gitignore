@@ -8,3 +8,10 @@ out
 .local
 .idea
 .astro
+
+# IntelliJ plugin
+intellij/build
+intellij/.gradle
+intellij/.kotlin
+intellij/.intellijPlatform
+intellij/src/main/resources/webview

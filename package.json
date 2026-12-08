@@ -427,6 +427,7 @@
         "compile": "node esbuild.js",
         "watch": "node esbuild.js --watch",
         "package": "node esbuild.js --production",
+        "build:intellij-webview": "node esbuild.js --intellij",
         "test-compile": "tsc -p ./",
         "lint": "tsc --noEmit -p .",
         "test": "esbuild src/test/*.test.ts --bundle --platform=node --outdir=out/test --alias:vscode=./src/test/mocks/vscode.ts && node --test out/test/*.test.js"

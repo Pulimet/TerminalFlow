@@ -1,0 +1,37 @@
+<idea-plugin>
+    <id>dev.terminalflow</id>
+    <name>Terminal Flow</name>
+    <vendor url="https://github.com/Pulimet/TerminalFlow">Alexey Korolev</vendor>
+
+    <description><![CDATA[
+        Save, organize and run shell commands and multi-step flows from a <code>.terminal</code> folder.
+        Uses the same file format as the Terminal Flow extension for VS Code, so a project can be shared
+        between both editors.
+        <ul>
+            <li>Commands and flows in workspace (<code>.terminal</code>) or user (<code>~/.terminal</code>) scope</li>
+            <li>Variables with text, choice, branch and file prompts</li>
+            <li>Run in the IDE Terminal, in a shared or dedicated tab</li>
+            <li>Search and Run popup (Ctrl+Alt+R, Cmd+Alt+R on macOS)</li>
+            <li>Import and export</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="Terminal Flow" anchor="left" icon="/icons/terminalFlow.svg"
+                    factoryClass="dev.terminalflow.TerminalFlowToolWindowFactory"/>
+        <notificationGroup id="Terminal Flow" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <action id="TerminalFlow.SearchAndRun" class="dev.terminalflow.SearchAndRunAction"
+                text="Terminal Flow: Search and Run" description="Search saved commands and flows and run one">
+            <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt R"/>
+            <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta alt R"/>
+            <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta alt R"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

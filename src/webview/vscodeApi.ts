@@ -8,8 +8,13 @@ interface VsCodeApi {
 
 declare function acquireVsCodeApi(): VsCodeApi;
 
-// acquireVsCodeApi may only be called once per webview.
-export const vscodeApi: VsCodeApi = acquireVsCodeApi();
+declare global {
+    interface Window { terminalFlowHost?: VsCodeApi; }
+}
+
+// acquireVsCodeApi may only be called once per webview. Other hosts (e.g. the IntelliJ plugin's
+// embedded browser) provide the same interface as `window.terminalFlowHost`.
+export const vscodeApi: VsCodeApi = window.terminalFlowHost ?? acquireVsCodeApi();
 
 export const postMessage = (message: WebviewMessage) => vscodeApi.postMessage(message);
 
