@@ -46,6 +46,18 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
             if (message != null) ApplicationManager.getApplication().executeOnPooledThread { dispatch(message) }
             null
         }
+        val log = com.intellij.openapi.diagnostic.Logger.getInstance(TerminalFlowPanel::class.java)
+        b.jbCefClient.addDisplayHandler(object : org.cef.handler.CefDisplayHandlerAdapter() {
+            override fun onConsoleMessage(browser: org.cef.browser.CefBrowser?, level: org.cef.CefSettings.LogSeverity?, message: String?, source: String?, line: Int): Boolean {
+                log.warn("webview console [$level] $message ($source:$line)")
+                return false
+            }
+        }, b.cefBrowser)
+        b.jbCefClient.addLoadHandler(object : org.cef.handler.CefLoadHandlerAdapter() {
+            override fun onLoadError(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, errorCode: org.cef.handler.CefLoadHandler.ErrorCode?, errorText: String?, failedUrl: String?) {
+                log.warn("webview load error $errorCode $errorText $failedUrl")
+            }
+        }, b.cefBrowser)
         add(b.component, BorderLayout.CENTER)
         loadPage()
 
