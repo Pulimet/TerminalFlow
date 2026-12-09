@@ -81,6 +81,14 @@ Or manually:
 3. Search for **"Terminal Flow"**.
 4. Click **Install**.
 
+### From JetBrains Marketplace (IntelliJ IDEA)
+
+Terminal Flow 0.1.0 for IntelliJ IDEA is published.
+
+**[Install Terminal Flow for IntelliJ →](https://plugins.jetbrains.com/plugin/37166-terminal-flow)**
+
+Or in the IDE: **Settings > Plugins > Marketplace**, search for **"Terminal Flow"** and click **Install**. It reads and writes the same `.terminal` files as the VS Code extension. See [intellij/README.md](intellij/README.md) for details and limitations.
+
 ---
 
 ## 🚀 Usage

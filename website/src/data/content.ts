@@ -16,6 +16,7 @@ export const site = {
     changelog: `${repo}/blob/main/CHANGELOG.md`,
     license: `${repo}/blob/main/LICENSE.txt`,
     issues: `${repo}/issues`,
+    jetbrains: 'https://plugins.jetbrains.com/plugin/37166-terminal-flow',
     install: 'vscode:extension/AlexeyKorolev.terminal-flow',
   },
   license: 'MIT',
@@ -62,7 +63,7 @@ export const nav = [
 ];
 
 export const hero = {
-  eyebrow: 'VS Code extension',
+  eyebrow: 'VS Code extension and IntelliJ plugin',
   title: 'Your terminal commands,',
   titleAccent: 'one click away.',
   lead:
@@ -352,6 +353,7 @@ export const install = {
   title: 'Get started in a minute',
   steps: [
     { title: 'Install', text: 'Open Extensions (Cmd+Shift+X or Ctrl+Shift+X), search for "Terminal Flow" and click Install.', code: 'code --install-extension AlexeyKorolev.terminal-flow' },
+    { title: 'Using IntelliJ IDEA?', text: 'Open Settings > Plugins > Marketplace, search for "Terminal Flow" and click Install. Version 0.1.0 is published on the JetBrains Marketplace and uses the same .terminal files.' },
     { title: 'Open the sidebar', text: 'Click the Terminal Flow icon in the Activity Bar. Detected project commands are already there.' },
     { title: 'Unlock and add', text: 'Click the lock in the header to unlock editing, then + to add a command or flow.' },
     { title: 'Run', text: 'Click the play button on a row, fill in any inputs and watch the status update.' },
