@@ -25,6 +25,7 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
     private var query: JBCefJSQuery? = null
     private val handler = MessageHandler(service) { post(it) }
     @Volatile private var disposed = false
+    @Volatile private var pageLoaded = false
 
     init {
         Disposer.register(parent, this)
@@ -37,7 +38,7 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
 
     private fun setup() {
         val log = com.intellij.openapi.diagnostic.Logger.getInstance(TerminalFlowPanel::class.java)
-        val b = JBCefBrowser()
+        val b = JBCefBrowser.createBuilder().setUrl("about:blank").build()
         browser = b
         Disposer.register(this, b)
         val q = JBCefJSQuery.create(b)
@@ -56,14 +57,17 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
         }, b.cefBrowser)
         b.jbCefClient.addLoadHandler(object : org.cef.handler.CefLoadHandlerAdapter() {
             override fun onLoadEnd(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, httpStatusCode: Int) {
-                log.warn("webview load end status=$httpStatusCode main=${frame?.isMain}")
+                log.warn("webview load end status=$httpStatusCode main=${frame?.isMain} url=${browser?.url?.take(60)}")
+                if (frame?.isMain == true && !pageLoaded && browser?.url == "about:blank") {
+                    pageLoaded = true
+                    javax.swing.SwingUtilities.invokeLater { loadPage() }
+                }
             }
             override fun onLoadError(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, errorCode: org.cef.handler.CefLoadHandler.ErrorCode?, errorText: String?, failedUrl: String?) {
                 log.warn("webview load error $errorCode $errorText $failedUrl")
             }
         }, b.cefBrowser)
         add(b.component, BorderLayout.CENTER)
-        loadPage()
 
         service.data.onChange { push() }
         service.tracker.onChange { pushRunState() }
