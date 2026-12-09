@@ -38,7 +38,7 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
 
     private fun setup() {
         val log = com.intellij.openapi.diagnostic.Logger.getInstance(TerminalFlowPanel::class.java)
-        val b = JBCefBrowser.createBuilder().setUrl("about:blank").build()
+        val b = JBCefBrowser()
         browser = b
         Disposer.register(this, b)
         val q = JBCefJSQuery.create(b)
@@ -58,16 +58,27 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
         b.jbCefClient.addLoadHandler(object : org.cef.handler.CefLoadHandlerAdapter() {
             override fun onLoadEnd(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, httpStatusCode: Int) {
                 log.warn("webview load end status=$httpStatusCode main=${frame?.isMain} url=${browser?.url?.take(60)}")
-                if (frame?.isMain == true && !pageLoaded && browser?.url == "about:blank") {
-                    pageLoaded = true
-                    javax.swing.SwingUtilities.invokeLater { loadPage() }
-                }
             }
             override fun onLoadError(browser: org.cef.browser.CefBrowser?, frame: org.cef.browser.CefFrame?, errorCode: org.cef.handler.CefLoadHandler.ErrorCode?, errorText: String?, failedUrl: String?) {
                 log.warn("webview load error $errorCode $errorText $failedUrl")
             }
         }, b.cefBrowser)
         add(b.component, BorderLayout.CENTER)
+        // Loading before the native browser is attached to a visible window is silently dropped.
+        b.component.addHierarchyListener { e ->
+            if (e.changeFlags and java.awt.event.HierarchyEvent.SHOWING_CHANGED.toLong() != 0L && b.component.isShowing) {
+                log.warn("webview component showing, size=${b.component.size}")
+            }
+        }
+        b.component.addComponentListener(object : java.awt.event.ComponentAdapter() {
+            override fun componentResized(e: java.awt.event.ComponentEvent?) {
+                log.warn("webview resized ${b.component.size} showing=${b.component.isShowing} loading=${b.cefBrowser.isLoading}")
+                if (!pageLoaded && b.component.isShowing && b.component.width > 0 && b.component.height > 0) {
+                    pageLoaded = true
+                    javax.swing.SwingUtilities.invokeLater { loadPage() }
+                }
+            }
+        })
 
         service.data.onChange { push() }
         service.tracker.onChange { pushRunState() }
