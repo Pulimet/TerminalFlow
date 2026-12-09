@@ -1,6 +1,6 @@
 package dev.terminalflow
 
-import com.intellij.ide.trustedProjects.TrustedProjects
+import com.intellij.ide.impl.isTrusted
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.project.Project
 import java.nio.file.Paths
@@ -15,7 +15,7 @@ class Runner(
     private val rootPath get() = data.rootPath
 
     private fun allowed(source: String?): Boolean {
-        if (source == ItemService.USER || TrustedProjects.isProjectTrusted(project)) return true
+        if (source == ItemService.USER || project.isTrusted()) return true
         Ui.notify(project, "Workspace commands and flows are not run in untrusted projects. Trust the project to run them.", NotificationType.WARNING)
         return false
     }
