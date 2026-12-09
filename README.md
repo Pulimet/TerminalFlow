@@ -1,25 +1,75 @@
-# What is Terminal Flow?
-Terminal Flow is a VS Code extension that lets you save, organize, and execute shell commands and multi-step workflows without ever leaving your editor. Commands are stored as simple JSON files inside your project, so you can commit them to Git and share them with your entire team.
+<h1 align="center">Terminal Flow</h1>
 
-**Website:** [pulimet.github.io/TerminalFlow](https://pulimet.github.io/TerminalFlow/) (screenshots, feature tour and setup guide)
+<p align="center">
+  Save, organize and run shell commands and multi-step flows from your editor.<br>
+  Everything lives in a <code>.terminal</code> folder you can commit and share with your team.
+</p>
 
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow"><img alt="VS Code" src="https://img.shields.io/badge/VS%20Code-Install-007ACC?logo=visualstudiocode&logoColor=white"></a>
+  <a href="https://plugins.jetbrains.com/plugin/37166-terminal-flow"><img alt="JetBrains Marketplace" src="https://img.shields.io/jetbrains/plugin/v/37166?label=JetBrains&logo=jetbrains"></a>
+  <a href="https://plugins.jetbrains.com/plugin/37166-terminal-flow"><img alt="JetBrains downloads" src="https://img.shields.io/jetbrains/plugin/d/37166"></a>
+  <a href="LICENSE.txt"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+</p>
 
+<p align="center">
+  <a href="https://pulimet.github.io/TerminalFlow/">Website and screenshots</a>
+</p>
 
 ---
 
-## ✨ Features
+## Why Terminal Flow
 
-### 📂 Project and Personal Storage
-Commands and flows live in `.terminal/commands.json` and `.terminal/flows.json` in your workspace (commit them and share with your team), or in `~/.terminal` for personal items. Switch with the **Workspace / Personal** toggle. JSON schemas give you validation and autocomplete when editing the files by hand.
+- **One place for your commands.** Stop digging through shell history and wikis.
+- **Shared with the team.** Commands are plain JSON in `.terminal/`, so Git is your sync.
+- **Same files in both IDEs.** The VS Code extension and the IntelliJ plugin read and write the same format, so a project works in either.
+- **Repeatable workflows.** Chain commands into flows with retries, confirmations and a live timeline.
 
-### ⚡️ One-Click Execution with Live Status
-Run any command from the sidebar. Each row shows the status of its last run (running, succeeded, failed with exit code, cancelled). Stop a running command or flow from the row, the History tab or the status bar.
+## Install
 
-### 🧭 Detected Project Commands
-Terminal Flow finds commands your project already has and lists them read-only under **Detected in project**: `package.json` scripts (npm, pnpm, yarn, bun), Makefile targets, justfile recipes, Gradle wrapper tasks, Docker Compose and `.vscode/tasks.json`. Run them directly or save one to your workspace commands. Disable with `terminalFlow.detectCommands`.
+| | VS Code | IntelliJ IDEA |
+|---|---|---|
+| Marketplace | [Terminal Flow](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow) | [Terminal Flow](https://plugins.jetbrains.com/plugin/37166-terminal-flow) |
+| In the IDE | **Extensions** (`Cmd/Ctrl+Shift+X`), search "Terminal Flow", **Install** | **Settings > Plugins > Marketplace**, search "Terminal Flow", **Install** |
+| Requires | VS Code 1.80+ | IntelliJ-based IDE with the bundled Terminal plugin and JCEF |
 
-### 📝 Typed Variables
-Make commands reusable with variables. Values are shell-quoted by the extension and remembered per command.
+## Feature support
+
+✅ supported, ❌ not supported.
+
+| Feature | VS Code | IntelliJ |
+|---|:---:|:---:|
+| Workspace (`.terminal/`) and personal (`~/.terminal`) storage | ✅ | ✅ |
+| Commands with categories, tags, pins and search | ✅ | ✅ |
+| Typed variables (text, choices, branch and file pickers) | ✅ | ✅ |
+| Flows (command, custom, sleep, echo and confirm steps), run from a step | ✅ | ✅ |
+| Per-command working directory, environment and new-terminal option | ✅ | ✅ |
+| Dangerous-command confirmation | ✅ | ✅ |
+| Import, export, copy and duplicate | ✅ | ✅ |
+| Live sync with file edits | ✅ | ✅ |
+| Search and Run quick pick (`Cmd/Ctrl+Alt+R`) | ✅ | ✅ |
+| Run status with exit codes, stop on failed step, retries | ✅ | ❌ status is `unknown` |
+| Run history (last 50 runs) | ✅ persisted | ⚠️ not persisted |
+| Detected project commands (npm, Make, just, Gradle, Compose, tasks) | ✅ | ❌ |
+| Export flow as script, runbook or GitHub Actions workflow | ✅ | ❌ |
+| Status bar item and completion notifications | ✅ | ❌ |
+| Save Last Terminal Command | ✅ | ❌ |
+| Copilot Chat participant (`@terminalflow`) | ✅ | ❌ |
+| Workspace Trust and per-command approval | ✅ | ⚠️ IDE project trust only |
+| Extension settings (`terminalFlow.*`) | ✅ | ❌ |
+
+> Exit codes and failure handling rely on VS Code shell integration, which the IntelliJ terminal does not expose.
+
+## Features
+
+### Project and personal storage
+Commands and flows live in `.terminal/commands.json` and `.terminal/flows.json` in your workspace, or in `~/.terminal` for personal items. Switch with the **Workspace / Personal** toggle. JSON schemas give validation and autocomplete when editing by hand.
+
+### One-click execution
+Run any command from the sidebar and see the status of its last run. Stop a running command or flow from its row.
+
+### Typed variables
+Make commands reusable. Values are shell-quoted and remembered per command.
 
 | Syntax | Input |
 |---|---|
@@ -31,159 +81,108 @@ Make commands reusable with variables. Values are shell-quoted by the extension 
 
 Flows do not prompt: their commands use the variable defaults (or the first choice), and plain `$VAR` passes through to the shell.
 
-### 🔗 Flows
-Chain commands into reproducible workflows (for example *Build, Test, Deploy*). Steps can be saved commands or inline steps: custom shell command, **sleep**, **echo** and **confirm before continuing**. With shell integration, a flow stops at the first failing step unless **Continue after a failed step** is on, and failed steps can be retried up to 5 times. Expand a flow to see a live step timeline, or start it from any step with **Run from here**.
+### Flows
+Chain commands into workflows such as *Build, Test, Deploy*. Steps can be saved commands or inline steps: custom shell command, **sleep**, **echo** and **confirm before continuing**. Expand a flow for a live step timeline, or start from any step with **Run from here**.
 
-### 📤 Export Flows as Scripts, Runbooks or CI
-**Export Flow As...** turns a flow into a shell script, a Markdown runbook or a GitHub Actions workflow.
+In VS Code, a flow stops at the first failing step unless **Continue after a failed step** is on, and failed steps can be retried up to 5 times.
 
-### 🕘 Run History
-The **History** tab lists active runs and the last 50 runs with status, duration and exit code. Run any of them again with one click, or use **Terminal Flow: Run Last Again**.
+### Organize and find
+Pin favourites, group by category, add tags and filter with `#tag`. Search matches titles, descriptions, command text and fuzzy titles.
 
-### 📌 Pins, Tags and Smart Search
-Pin favourites to the top of the list. Add tags and filter with `#tag`; search also matches titles, descriptions, command text and fuzzy titles.
-
-### 🔐 Safety
+### Safety
 - The UI is locked by default. Unlock it from the header to add, edit, delete, reorder or rename. Run and Copy always work.
 - Mark a command as **dangerous** to require confirmation before it runs.
-- Workspace commands only run in a trusted workspace; optionally confirm commands you did not create (`terminalFlow.requireApprovalForWorkspaceCommands`).
 - Deleting a command used by a flow is blocked and the affected flows are listed.
+- VS Code only: workspace commands run only in a trusted workspace, with optional approval of commands you did not create.
 
-### 🧰 Per-Command Options
-Set a working directory and environment variables per command, and choose whether it runs in a new terminal.
-
-### 🎨 Modern, Accessible UI
-A sidebar built with VS Code codicons and theme colours. Full keyboard navigation, drag and drop reordering (when unlocked), collapsible categories with inline rename, and responsive layout for narrow sidebars.
-
-### 📊 Status Bar and Notifications
-A status bar item shows active runs and the last result; click it to stop or rerun. Get a notification when a long run finishes (`terminalFlow.notifyOnCompletion`: `off`, `long`, `always`).
-
-### 💬 Copilot Chat
-Ask `@terminalflow` in Copilot Chat: `/list` matching commands and flows, or `/run` the best match.
-
-### 💾 Save Last Terminal Command
-**Terminal Flow: Save Last Terminal Command** saves the last command you typed in a terminal (requires shell integration) as a workspace command.
-
-### 🔄 Live Sync, Import, Export, Copy and Duplicate
-JSON edits and UI changes stay in sync via file watchers. Export or import single items or whole collections (flows include the commands they use), copy any command or a whole flow as a script, and duplicate items as a starting point.
+### VS Code extras
+- **Detected in project:** read-only commands from `package.json` (npm, pnpm, yarn, bun), Makefile, justfile, Gradle wrapper, Docker Compose and `.vscode/tasks.json`. Run them or save them to your workspace.
+- **Export Flow As...** to a shell script, Markdown runbook or GitHub Actions workflow.
+- **Status bar and notifications** for active runs and results.
+- **Copilot Chat:** `@terminalflow` with `/list` and `/run`.
+- **Save Last Terminal Command** from your terminal (needs shell integration).
 
 ---
 
-## 📦 Installation
+## Usage
 
-### From VS Code Marketplace
-
-**[Install Terminal Flow →](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow)**
-
-[![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Install%20Terminal%20Flow-007ACC?logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow)
-
-Or manually:
-1. Open VS Code.
-2. Go to **Extensions** (`Ctrl+Shift+X` / `Cmd+Shift+X`).
-3. Search for **"Terminal Flow"**.
-4. Click **Install**.
-
-### From JetBrains Marketplace (IntelliJ IDEA)
-
-Terminal Flow 0.1.0 for IntelliJ IDEA is published.
-
-**[Install Terminal Flow for IntelliJ →](https://plugins.jetbrains.com/plugin/37166-terminal-flow)**
-
-[![JetBrains Plugin](https://img.shields.io/jetbrains/plugin/v/37166?label=JetBrains%20Marketplace&logo=jetbrains)](https://plugins.jetbrains.com/plugin/37166-terminal-flow)
-[![Downloads](https://img.shields.io/jetbrains/plugin/d/37166)](https://plugins.jetbrains.com/plugin/37166-terminal-flow)
-
-Or in the IDE: **Settings > Plugins > Marketplace**, search for **"Terminal Flow"** and click **Install**. It reads and writes the same `.terminal` files as the VS Code extension. See [intellij/README.md](intellij/README.md) for details and limitations.
-
----
-
-## 🚀 Usage
-
-1. Open the **Terminal Flow** icon in the Activity Bar.
+1. Open the **Terminal Flow** icon (Activity Bar in VS Code, tool window on the left in IntelliJ).
 2. Click the lock in the header to unlock editing, then **+** to add a command or flow.
 3. Click ▶ on a row to run it. Fill in variable inputs first if the command has any.
 
 ### Keyboard shortcuts
 
-| Key | Action |
-|---|---|
-| `Cmd+Alt+R` / `Ctrl+Alt+R` | Search and Run (Quick Pick) |
-| `/` | Focus search |
-| `Down` from search | Move to the first row |
-| `Up` / `Down`, `Home` / `End` | Move between rows |
-| `Enter` | Run the focused row |
-| `F2` | Edit the focused row (unlocked) |
-| `Delete` | Delete the focused row (unlocked) |
-| `Alt+Up` / `Alt+Down` | Reorder the focused row (unlocked) |
-| `Escape` | Clear search, or cancel a form |
-| `Cmd+Enter` / `Ctrl+Enter` | Save a form |
+| Key | Action | VS Code | IntelliJ |
+|---|---|:---:|:---:|
+| `Cmd+Alt+R` / `Ctrl+Alt+R` | Search and Run | ✅ | ✅ (Tools menu) |
+| `/` | Focus search | ✅ | ✅ |
+| `Up` / `Down`, `Home` / `End` | Move between rows | ✅ | ✅ |
+| `Enter` | Run the focused row | ✅ | ✅ |
+| `F2` | Edit the focused row (unlocked) | ✅ | ✅ |
+| `Delete` | Delete the focused row (unlocked) | ✅ | ✅ |
+| `Alt+Up` / `Alt+Down` | Reorder the focused row (unlocked) | ✅ | ✅ |
+| `Escape` | Clear search, or cancel a form | ✅ | ✅ |
+| `Cmd+Enter` / `Ctrl+Enter` | Save a form | ✅ | ✅ |
 
-Right-click a row for Run, Edit, Pin, Copy and Delete. The view title bar has Add, Lock, Import, Export, Collapse All and Show Run History.
-
-### Settings
+### VS Code settings
 
 | Setting | Default | Description |
 |---|---|---|
 | `terminalFlow.printCommandTitle` | `true` | Echo the title before running a command |
-| `terminalFlow.requireApprovalForWorkspaceCommands` | `false` | Confirm `.terminal` commands not created in this workspace before they run |
-| `terminalFlow.newTerminalDelay` | `1500` | Fallback wait (ms) for a new terminal when shell integration is unavailable |
+| `terminalFlow.requireApprovalForWorkspaceCommands` | `false` | Confirm `.terminal` commands not created in this workspace |
+| `terminalFlow.newTerminalDelay` | `1500` | Fallback wait (ms) for a new terminal without shell integration |
 | `terminalFlow.detectCommands` | `true` | Show detected project commands |
-| `terminalFlow.notifyOnCompletion` | `long` | Notify when runs finish |
+| `terminalFlow.notifyOnCompletion` | `long` | Notify when runs finish (`off`, `long`, `always`) |
 | `terminalFlow.statusBar.enabled` | `true` | Show the status bar item |
 
 ---
 
-## 📁 File Structure
-
-Terminal Flow stores everything in a `.terminal` folder at your workspace root:
+## File structure
 
 ```
 .terminal/
-├── commands.json          # Your saved commands
-├── flows.json             # Your saved workflows
+├── commands.json          # Saved commands
+├── flows.json             # Saved workflows
 ├── commandCategories.json # Order of command categories
 └── flowCategories.json    # Order of flow categories
 ```
 
-Personal commands are stored in your home directory:
-```
-~/.terminal/
-├── commands.json
-├── flows.json
-...
-```
-
-> **Tip**: Commit this folder to Git so your team shares the same commands and workflows.
+Personal items use the same layout in `~/.terminal/`. Commit the workspace folder so your team shares the same commands and flows.
 
 ---
 
-## 🛠 Development
+## Development
 
-### Prerequisites
-- Node.js 18+
-- VS Code 1.80+
+Prerequisites: Node.js 18+ and VS Code 1.80+ (JDK 17+ for the IntelliJ plugin).
 
-### Setup
+### VS Code extension
+
 ```bash
-git clone https://github.com/AlexeyKorolev/TerminalFlow.git
+git clone https://github.com/Pulimet/TerminalFlow.git
 cd TerminalFlow
 npm install
+npm run compile   # or: npm run watch
 ```
 
-### Build
-```bash
-npm run compile
-```
-
-### Watch Mode
-```bash
-npm run watch
-```
-
-### Debug
 Press `F5` in VS Code to launch the Extension Development Host.
+
+### IntelliJ plugin
+
+The UI is the shared React webview hosted in JCEF.
+
+```bash
+npm ci                      # repo root, once
+cd intellij
+./gradlew test buildPlugin  # builds the webview, then the plugin zip in build/distributions
+./gradlew runIde            # sandbox IDE
+```
+
+Build against an installed IDE instead of downloading one with `-PlocalIde="/path/to/IntelliJ IDEA.app"`.
+
+Release: push a tag `intellij-vX.Y.Z`. The workflow needs the secrets `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD` and `PUBLISH_TOKEN`.
 
 ---
 
-## 📄 License
+## License
 
 MIT © Alexey Korolev
