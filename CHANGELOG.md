@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## IntelliJ plugin [0.1.1] - 2026-12-09
+
+### Fixed
+- Plugin no longer reports a missing mandatory dependency on IntelliJ IDEA 2025.1 and 2025.2 (JCEF is now an optional module dependency).
+- Replaced deprecated and scheduled-for-removal IDE APIs (terminal shell path, terminal widget creation, JCEF query, persistent list values, file and choose dialogs).
+
 ## IntelliJ plugin [0.1.0] - 2026-12-09
 
 ### Added

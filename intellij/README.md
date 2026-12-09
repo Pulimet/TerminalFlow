@@ -2,7 +2,7 @@
 
 IntelliJ port of the Terminal Flow VS Code extension. It reads and writes the same `.terminal` JSON files, so projects work in both IDEs. The UI is the shared React webview, hosted in JCEF.
 
-Version 0.1.0, the first release, is published on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37166-terminal-flow). Install it from **Settings > Plugins > Marketplace** by searching for "Terminal Flow".
+Version 0.1.1 is published on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37166-terminal-flow). Install it from **Settings > Plugins > Marketplace** by searching for "Terminal Flow".
 
 ## Build
 
