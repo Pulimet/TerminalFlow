@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## IntelliJ plugin [0.1.0] - 2026-12-09
+
+### Added
+- First version of Terminal Flow for IntelliJ IDEA, published on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37166-terminal-flow). It shares the `.terminal` files and the React UI with the VS Code extension.
+
 ## [0.0.15] - 2026-12-05
 
 ### Added
