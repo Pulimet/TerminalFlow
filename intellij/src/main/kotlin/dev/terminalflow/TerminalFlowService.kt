@@ -24,8 +24,8 @@ class TerminalFlowService(val project: Project) : Disposable {
         set(value) = props.setValue("terminalFlow.tab", value)
 
     var pinned: List<String>
-        get() = props.getValues("terminalFlow.pinned")?.toList().orEmpty()
-        set(value) = props.setValues("terminalFlow.pinned", value.toTypedArray())
+        get() = props.getList("terminalFlow.pinned").orEmpty()
+        set(value) = props.setList("terminalFlow.pinned", value)
 
     fun togglePin(key: String) { pinned = if (key in pinned) pinned - key else pinned + key }
 

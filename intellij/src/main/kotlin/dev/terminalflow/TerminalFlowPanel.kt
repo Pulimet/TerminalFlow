@@ -11,6 +11,7 @@ import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.jcef.JBCefApp
 import com.intellij.ui.jcef.JBCefBrowser
+import com.intellij.ui.jcef.JBCefBrowserBase
 import com.intellij.ui.jcef.JBCefJSQuery
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
@@ -41,7 +42,7 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
         val b = JBCefBrowser()
         browser = b
         Disposer.register(this, b)
-        val q = JBCefJSQuery.create(b)
+        val q = JBCefJSQuery.create(b as JBCefBrowserBase)
         query = q
         q.addHandler { raw ->
             log.warn("webview message from page: ${raw.take(80)}")

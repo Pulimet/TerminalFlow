@@ -33,12 +33,12 @@ object Ui {
     }
 
     fun choose(project: Project, prompt: String, title: String, options: List<String>): String? = onEdt {
-        val index = Messages.showChooseDialog(project, prompt, title, null, options.toTypedArray(), options.firstOrNull().orEmpty())
-        options.getOrNull(index)
+        Messages.showEditableChooseDialog(prompt, title, null, options.toTypedArray(), options.firstOrNull().orEmpty(), null)
+            ?.takeIf { it in options }
     }
 
     fun pickFile(project: Project): String? = onEdt {
-        FileChooser.chooseFile(FileChooserDescriptorFactory.createSingleFileDescriptor(), project, null)?.path
+        FileChooser.chooseFile(FileChooserDescriptorFactory.singleFile(), project, null)?.path
     }
 
     fun gitBranches(root: String): List<String> = try {

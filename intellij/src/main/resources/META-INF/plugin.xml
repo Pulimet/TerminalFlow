@@ -18,7 +18,8 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.terminal</depends>
-    <depends>com.intellij.modules.jcef</depends>
+    <!-- JCEF is part of the platform before 2025.3 and a separate module afterwards -->
+    <depends optional="true" config-file="terminalflow-jcef.xml">com.intellij.modules.jcef</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <toolWindow id="Terminal Flow" anchor="left" icon="/icons/terminalFlow.svg"
