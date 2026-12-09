@@ -75,6 +75,12 @@ JSON edits and UI changes stay in sync via file watchers. Export or import singl
 
 **[Install Terminal Flow →](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow)**
 
+[![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/AlexeyKorolev.terminal-flow?label=VS%20Code%20Marketplace&logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/AlexeyKorolev.terminal-flow)](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow)
+[![Rating](https://img.shields.io/visual-studio-marketplace/r/AlexeyKorolev.terminal-flow)](https://marketplace.visualstudio.com/items?itemName=AlexeyKorolev.terminal-flow&ssr=false#review-details)
+
+<a href="vscode:extension/AlexeyKorolev.terminal-flow">Install in VS Code</a>
+
 Or manually:
 1. Open VS Code.
 2. Go to **Extensions** (`Ctrl+Shift+X` / `Cmd+Shift+X`).
@@ -86,6 +92,13 @@ Or manually:
 Terminal Flow 0.1.0 for IntelliJ IDEA is published.
 
 **[Install Terminal Flow for IntelliJ →](https://plugins.jetbrains.com/plugin/37166-terminal-flow)**
+
+<div id="jb-install"></div>
+
+<script src="https://plugins.jetbrains.com/assets/scripts/mp-widget.js"></script>
+<script>
+  MarketplaceWidget.setupMarketplaceWidget('install', 37166, "#jb-install");
+</script>
 
 Or in the IDE: **Settings > Plugins > Marketplace**, search for **"Terminal Flow"** and click **Install**. It reads and writes the same `.terminal` files as the VS Code extension. See [intellij/README.md](intellij/README.md) for details and limitations.
 
