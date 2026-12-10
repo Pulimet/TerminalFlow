@@ -93,7 +93,7 @@ export function createHandlers({ dataManager, trust, state, refresh, tracker, de
 
     return {
         runCommand: m => { vscode.commands.executeCommand('terminal-flow.runCommand', m.id, m.variables); },
-        runFlow: m => { vscode.commands.executeCommand('terminal-flow.runFlow', m.id, m.fromIndex); },
+        runFlow: m => { vscode.commands.executeCommand('terminal-flow.runFlow', m.id, m.fromIndex, m.only); },
         copyToClipboard: async m => {
             await vscode.env.clipboard.writeText(m.text);
             vscode.window.setStatusBarMessage('Terminal Flow: copied to clipboard.', 2000);

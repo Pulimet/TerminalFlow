@@ -64,7 +64,7 @@ export interface RunRecord {
 /** Messages sent from the webview to the extension host. */
 export type WebviewMessage =
     | { type: 'runCommand'; id: string; variables?: Variables }
-    | { type: 'runFlow'; id: string; fromIndex?: number }
+    | { type: 'runFlow'; id: string; fromIndex?: number; only?: boolean }
     | { type: 'saveCommand'; data: Command }
     | { type: 'deleteCommand'; id: string }
     | { type: 'saveFlow'; data: Flow }

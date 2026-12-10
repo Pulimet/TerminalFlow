@@ -21,13 +21,13 @@ export class FlowRunner {
         private tracker?: RunTracker
     ) { }
 
-    public async runFlow(flowId: string, fromIndex?: number) {
+    public async runFlow(flowId: string, fromIndex?: number, only = false) {
         const flow = await this.dataManager.getFlow(flowId);
         if (!flow) { vscode.window.showErrorMessage(`Flow not found: ${flowId}`); return; }
         if (!flow.sequence || flow.sequence.length === 0) { vscode.window.showWarningMessage(`Flow ${flow.title} is empty.`); return; }
 
         const start = Math.max(0, Math.min(fromIndex ?? 0, flow.sequence.length - 1));
-        const steps = flow.sequence.map((id, index) => ({ id, index })).slice(start);
+        const steps = flow.sequence.map((id, index) => ({ id, index })).slice(start, only ? start + 1 : undefined);
         const commands = new Map<string, Command>();
         for (const { id } of steps) {
             if (id.startsWith('__')) continue;

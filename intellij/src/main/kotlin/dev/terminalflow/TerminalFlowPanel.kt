@@ -128,6 +128,7 @@ class TerminalFlowPanel(private val service: TerminalFlowService, parent: Dispos
 (function () {
   var state;
   window.terminalFlowHost = {
+    kind: "intellij",
     postMessage: function (message) { $postMessageCall },
     getState: function () { return state; },
     setState: function (s) { state = s; }

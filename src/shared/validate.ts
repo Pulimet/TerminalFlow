@@ -104,7 +104,7 @@ export function parseWebviewMessage(raw: unknown): WebviewMessage | undefined {
         case 'runFlow':
             if (!isStr(r.id, MAX_ID)) return undefined;
             if (r.fromIndex !== undefined && !(Number.isInteger(r.fromIndex) && (r.fromIndex as number) >= 0)) return undefined;
-            return { type: 'runFlow', id: r.id, fromIndex: r.fromIndex as number | undefined };
+            return { type: 'runFlow', id: r.id, fromIndex: r.fromIndex as number | undefined, ...(r.only === true ? { only: true } : {}) };
         case 'saveCommand': { const data = toCommand(r.data); return data ? { type: 'saveCommand', data } : undefined; }
         case 'saveFlow': { const data = toFlow(r.data); return data ? { type: 'saveFlow', data } : undefined; }
         case 'deleteCommand': case 'deleteFlow':

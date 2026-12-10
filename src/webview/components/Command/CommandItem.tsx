@@ -58,10 +58,6 @@ export const CommandItem: React.FC<CommandItemProps> = ({
                     {!!command.tags?.length && <div className="tf-row__tags">{command.tags.map(t => <Tag key={t} onClick={onTag ? () => onTag(t) : undefined}>#{t}</Tag>)}</div>}
                 </div>
                 <div className="tf-row__actions">
-                    {running
-                        ? <IconButton icon="debug-stop" label="Stop" variant="danger" onClick={onStop} />
-                        : <IconButton icon="play" label={detected ? 'Run' : 'Run (Enter)'} variant="run" onClick={run_} />}
-                    <IconButton icon="copy" label="Copy to clipboard" onClick={() => onCopy(command.id, vars)} />
                     <IconButton icon={pinned ? 'pinned' : 'pin'} label={pinned ? 'Unpin' : 'Pin to top'} onClick={onTogglePin} className="tf-hover-only" />
                     {!locked && onSaveDetected && <IconButton icon="save" label="Save as custom command" onClick={onSaveDetected} />}
                     {!locked && onEdit && <>
@@ -71,6 +67,10 @@ export const CommandItem: React.FC<CommandItemProps> = ({
                         <IconButton icon="cloud-upload" label="Export" onClick={onExport} className="tf-hover-only" />
                         <IconButton icon="trash" label="Delete" variant="danger" onClick={onDelete} className="tf-hover-only" />
                     </>}
+                    <IconButton icon="copy" label="Copy to clipboard" onClick={() => onCopy(command.id, vars)} />
+                    {running
+                        ? <IconButton icon="debug-stop" label="Stop" variant="danger" onClick={onStop} />
+                        : <IconButton icon="play" label={detected ? 'Run' : 'Run (Enter)'} variant="run" onClick={run_} />}
                 </div>
             </div>
             {specs.length > 0 && (

@@ -7,7 +7,7 @@
         "url": "https://github.com/Pulimet/TerminalFlow"
     },
     "description": "Save, organize and run shell commands and multi-step flows from a .terminal folder, with run status, history and auto-detected project scripts",
-    "version": "0.0.15",
+    "version": "0.0.16",
     "icon": "icon.png",
     "license": "MIT",
     "engines": {

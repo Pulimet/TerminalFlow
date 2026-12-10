@@ -292,6 +292,9 @@ test('FlowRunner runs a sequence as one chained line and respects fromIndex', as
 
     await flows.runFlow('x', 3);
     assert.equal(mock.terminals[0].sent[1], 'echo b');
+
+    await flows.runFlow('x', 0, true);
+    assert.equal(mock.terminals[0].sent[2], 'echo a');
 });
 
 test('FlowRunner does nothing when trust is refused', async () => {

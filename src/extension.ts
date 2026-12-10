@@ -51,13 +51,13 @@ export function activate(context: vscode.ExtensionContext) {
         if (!id) { vscode.window.showErrorMessage('Terminal Flow: runCommand needs an id or title.'); return; }
         return commandRunner.runCommand(id, sanitizeVariables(variables ?? a.variables));
     };
-    const runFlow = async (arg: unknown, fromIndex?: unknown) => {
+    const runFlow = async (arg: unknown, fromIndex?: unknown, only?: unknown) => {
         const a = asArgs(arg);
         let id = str(a.id);
         if (!id && str(a.title)) id = (await dataManager.flowService.getFlows()).find(f => f.title === a.title)?.id;
         if (!id) { vscode.window.showErrorMessage('Terminal Flow: runFlow needs an id or title.'); return; }
         const from = fromIndex ?? a.fromIndex;
-        return flowRunner.runFlow(id, typeof from === 'number' ? from : undefined);
+        return flowRunner.runFlow(id, typeof from === 'number' ? from : undefined, only === true);
     };
     const rerun = (r: RunRecord) => r.kind === 'command' ? commandRunner.runCommand(r.id, tracker.variablesFor(r.key)) : flowRunner.runFlow(r.id);
     const statusBar = new StatusBarController(tracker, rerun);

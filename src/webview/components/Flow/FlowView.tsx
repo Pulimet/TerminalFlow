@@ -73,7 +73,7 @@ export const FlowView = forwardRef<ListHandle, FlowViewProps>((props, ref) => {
         return (
             <FlowItem key={key} flow={f} commands={allCommands} locked={locked} pinned={pinned.includes(key)} run={lastRun(key, runs, history)}
                 rowProps={rowProps ?? { tabIndex: 0, 'data-row': f.id }}
-                onRun={fromIndex => sendMessage('runFlow', { id: f.id, fromIndex })} onStop={() => sendMessage('cancelRun', { key })}
+                onRun={(fromIndex, only) => sendMessage('runFlow', { id: f.id, fromIndex, only })} onCopyStep={text => sendMessage('copyToClipboard', { text })} onStop={() => sendMessage('cancelRun', { key })}
                 onTogglePin={() => sendMessage('togglePin', { key })} onTag={t => logic.setSearchQuery(`#${t}`)}
                 onExportAs={() => sendMessage('exportFlowAs', { id: f.id })}
                 onEdit={() => edit(f)} onDelete={() => actions.handleDelete(f.id)} onDuplicate={() => actions.handleDuplicate(f)}

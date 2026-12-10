@@ -58,13 +58,13 @@ class Runner(
         run.finish("unknown")
     }
 
-    fun runFlow(id: String, fromIndex: Int?) {
+    fun runFlow(id: String, fromIndex: Int?, only: Boolean = false) {
         val flow = data.flows.find(id) ?: return Ui.notify(project, "Flow not found: $id", NotificationType.ERROR)
         if (flow.sequence.isEmpty()) return Ui.notify(project, "Flow ${flow.title} is empty.", NotificationType.WARNING)
         if (!allowed(flow.source)) return
 
         val start = (fromIndex ?: 0).coerceIn(0, flow.sequence.size - 1)
-        val steps = flow.sequence.withIndex().drop(start)
+        val steps = flow.sequence.withIndex().drop(start).let { if (only) it.take(1) else it }
         val commands = steps.filter { !Steps.isSpecial(it.value) }.mapNotNull { data.commands.find(it.value) }.associateBy { it.id }
         if (commands.values.any { it.source != ItemService.USER } && !allowed(ItemService.WORKSPACE)) return
         val dangerous = commands.values.filter { it.dangerous == true }

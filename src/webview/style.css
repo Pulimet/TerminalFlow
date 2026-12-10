@@ -205,8 +205,9 @@ code { font-family: var(--tf-mono); }
 .tf-timeline__detail { font-size: 11px; color: var(--tf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tf-timeline__step.is-missing .tf-timeline__label { color: var(--tf-warn); }
 .tf-timeline__step.is-running .tf-timeline__label { color: var(--tf-accent); font-weight: 500; }
-.tf-timeline__run { visibility: hidden; width: 20px; height: 20px; }
-.tf-timeline__step:hover .tf-timeline__run, .tf-timeline__run:focus-visible { visibility: visible; }
+.tf-timeline__actions { flex: none; display: flex; align-items: center; visibility: hidden; }
+.tf-timeline__actions .tf-icon-btn { width: 20px; height: 20px; }
+.tf-timeline__step:hover .tf-timeline__actions, .tf-timeline__actions:focus-within { visibility: visible; }
 
 /* Forms */
 .tf-form { display: flex; flex-direction: column; height: 100%; }
@@ -293,4 +294,11 @@ code { font-family: var(--tf-mono); }
 }
 @media (prefers-reduced-motion: reduce) {
     .codicon-modifier-spin, .tf-skeleton__bar { animation: none !important; }
+}
+
+.tf-tooltip {
+    position: fixed; z-index: 1000; max-width: min(260px, calc(100vw - 8px)); padding: 3px 7px; border-radius: 3px; pointer-events: none;
+    font-size: 12px; line-height: 1.4; white-space: normal; text-align: center;
+    color: var(--vscode-editorHoverWidget-foreground, var(--tf-fg)); background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
+    border: 1px solid var(--vscode-editorHoverWidget-border, var(--tf-border)); box-shadow: 0 2px 8px rgba(0, 0, 0, .35);
 }

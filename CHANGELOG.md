@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.0.16] - 2026-12-10
+
+### Added
+- Run only one step of a flow, or run from a step to the end, using the play and arrow-down buttons on each step (including the first).
+- Copy button for flow steps.
+- Tooltips for all buttons, also in IntelliJ.
+
+### Fixed
+- The run button no longer moves when the other row buttons appear on hover.
+
+## IntelliJ plugin [1.0.0] - 2026-12-10
+
+### Added
+- Run a single flow step or run from a step, copy flow steps, and tooltips for all buttons.
+
+### Fixed
+- Removed the non-functional "Export as" button from flows.
+- The run button stays in place on hover.
+
 ## IntelliJ plugin [0.1.1] - 2026-12-09
 
 ### Fixed

@@ -13,7 +13,7 @@ interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 
 /** Square toolbar button with a codicon and an accessible label. */
 export const IconButton: React.FC<IconButtonProps> = ({ icon, label, variant = 'default', className = '', ...rest }) => (
-    <button type="button" className={`tf-icon-btn tf-icon-btn--${variant} ${className}`} title={label} aria-label={label} {...rest}>
+    <button type="button" className={`tf-icon-btn tf-icon-btn--${variant} ${className}`} data-tip={label} aria-label={label} {...rest}>
         <Icon name={icon} />
     </button>
 );
@@ -131,3 +131,34 @@ export function timeAgo(ts: number, now = Date.now()) {
     if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
     return `${Math.floor(s / 86400)}d ago`;
 }
+
+/** Fixed-position tooltip for any element with `data-tip` or `title`; native titles do not render in every host (e.g. the IntelliJ embedded browser). */
+export const TooltipHost: React.FC = () => {
+    const [tip, setTip] = useState<{ text: string; x: number; y: number; below: boolean } | null>(null);
+    useEffect(() => {
+        let timer: number | undefined;
+        const find = (t: EventTarget | null) => {
+            const el = (t as Element | null)?.closest?.('[data-tip], [title]') as HTMLElement | null;
+            if (el?.hasAttribute('title')) { el.dataset.tip = el.getAttribute('title') ?? ''; el.removeAttribute('title'); }
+            return el?.dataset.tip ? el : null;
+        };
+        const over = (e: MouseEvent) => {
+            window.clearTimeout(timer);
+            const el = find(e.target);
+            if (!el) { setTip(null); return; }
+            timer = window.setTimeout(() => {
+                const r = el.getBoundingClientRect();
+                const below = r.bottom + 40 < window.innerHeight;
+                setTip({ text: el.dataset.tip!, x: r.left + r.width / 2, y: below ? r.bottom + 6 : r.top - 6, below });
+            }, 400);
+        };
+        const hide = () => { window.clearTimeout(timer); setTip(null); };
+        document.addEventListener('mouseover', over);
+        document.addEventListener('mousedown', hide);
+        document.addEventListener('scroll', hide, true);
+        document.addEventListener('keydown', hide);
+        return () => { window.clearTimeout(timer); document.removeEventListener('mouseover', over); document.removeEventListener('mousedown', hide); document.removeEventListener('scroll', hide, true); document.removeEventListener('keydown', hide); };
+    }, []);
+    if (!tip) return null;
+    return <div className="tf-tooltip" role="tooltip" style={{ left: tip.x, top: tip.y, transform: `translate(-50%, ${tip.below ? '0' : '-100%'})` }}>{tip.text}</div>;
+};

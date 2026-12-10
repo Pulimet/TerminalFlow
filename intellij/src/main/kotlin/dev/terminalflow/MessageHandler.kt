@@ -37,7 +37,7 @@ class MessageHandler(private val service: TerminalFlowService, private val post:
         val id = m.str("id").orEmpty()
         when (type) {
             "runCommand" -> service.runner.runCommand(id, variables(m))
-            "runFlow" -> service.runner.runFlow(id, m.get("fromIndex")?.takeIf { it.isJsonPrimitive }?.asInt)
+            "runFlow" -> service.runner.runFlow(id, m.get("fromIndex")?.takeIf { it.isJsonPrimitive }?.asInt, m.get("only")?.takeIf { it.isJsonPrimitive }?.asBoolean == true)
             "copyToClipboard" -> copy(m.str("text").orEmpty())
             "copyCommand" -> service.runner.resolveText(id, variables(m))?.let { copy(it) }
             "saveCommand" -> m.obj("data", Command::class.java)?.takeIf { it.id.isNotBlank() }?.let { commands.save(it); changed() }

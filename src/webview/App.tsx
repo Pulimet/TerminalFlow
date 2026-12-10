@@ -7,7 +7,7 @@ import { Header } from './components/Layout/Header';
 import { CommandView, type ListHandle } from './components/Command/CommandView';
 import { FlowView } from './components/Flow/FlowView';
 import { HistoryView } from './components/History/HistoryView';
-import { Skeleton } from './components/ui';
+import { Skeleton, TooltipHost } from './components/ui';
 
 /** Root component of the Terminal Flow webview. */
 const App = () => {
@@ -72,6 +72,7 @@ const App = () => {
 
     return (
         <div className="tf-app">
+            <TooltipHost />
             {view === 'list' && (
                 <Header tab={tab} setTab={changeTab} scope={data.scope} setScope={data.setScope} locked={locked} onToggleLock={() => applyLock(!locked)}
                     runningCount={runningCount}
