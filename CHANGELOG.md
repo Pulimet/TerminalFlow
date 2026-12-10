@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.0.16] - 2026-12-10
+## [1.0.0] - 2026-12-10
 
 ### Added
 - Run only one step of a flow, or run from a step to the end, using the play and arrow-down buttons on each step (including the first).
